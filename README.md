@@ -44,7 +44,7 @@ npm run format     # Prettier (format:check só confere)
 npm run typecheck  # tsc --noEmit em cada pacote
 npm run test       # Vitest
 npm run build      # site/dist
-npm run deploy     # build e publicação na Cloudflare (Worker com arquivos estáticos, bh-em-foco)
+npm run deploy     # build e publicação no Cloudflare Pages (bh-em-foco.pages.dev)
 ```
 
 ## Dados

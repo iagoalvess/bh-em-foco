@@ -22,7 +22,7 @@
     "test:watch": "vitest",
     "build": "npm run build -w site",
     "baixar": "npm run baixar -w dados",
-    "deploy": "npm run deploy -w site"
+    "deploy": "npm run build && npx wrangler pages deploy site/dist --project-name=bh-em-foco --branch=main"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",
