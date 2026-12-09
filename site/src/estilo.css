@@ -1,0 +1,252 @@
+@import 'tailwindcss';
+
+/* Plus Jakarta Sans variável (OFL), a mesma do Busão e do Leon; copiada de marca/fontes. */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fontes/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+}
+
+/* Direção "Atlas": fundo bege, painéis com sombra, azuis da lagoa no mapa, ocre do bico só no destaque. */
+@theme {
+  --color-fundo: #efebe2;
+  --color-cartao: #fffdf8;
+  --color-linha: #dedad0;
+  --color-texto: #14324a;
+  --color-suave: #5a6470;
+  --color-acao: #e2a93b;
+  --color-sobe: #b8622f;
+  --color-cai: #2f6e93;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+:root {
+  --sombra: 0 1px 2px rgb(20 50 74 / 0.08), 0 10px 30px rgb(20 50 74 / 0.1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--color-fundo);
+    color: var(--color-texto);
+    font:
+      500 14px/1.5 var(--font-sans),
+      sans-serif;
+    font-feature-settings: 'tnum';
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-texto);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  .ic {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: none;
+  }
+  .rotulo {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-suave);
+    margin: 0 0 8px;
+  }
+  .nota {
+    color: var(--color-suave);
+    font-size: 12.5px;
+  }
+  .painel {
+    background: var(--color-cartao);
+    border-radius: 4px;
+    box-shadow: var(--sombra);
+  }
+  .seg {
+    display: inline-flex;
+    gap: 2px;
+    background: var(--color-cartao);
+    border-radius: 6px;
+    padding: 3px;
+    box-shadow: var(--sombra);
+  }
+  .seg button {
+    border: 0;
+    background: none;
+    border-radius: 4px;
+    padding: 5px 14px;
+    font-weight: 700;
+    color: var(--color-suave);
+    cursor: pointer;
+  }
+  .seg button[aria-pressed='true'] {
+    background: var(--color-texto);
+    color: #fff;
+  }
+  .seg button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .botao {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 0;
+    border-radius: 4px;
+    padding: 8px 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    background: var(--color-cartao);
+    box-shadow: var(--sombra);
+  }
+  .botao.forte {
+    background: var(--color-texto);
+    color: #fff;
+  }
+
+  /* números grandes da ficha */
+  .nums {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 16px;
+    margin: 16px 0;
+  }
+  .nums b {
+    display: block;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  .nums span {
+    font-size: 12px;
+    color: var(--color-suave);
+    font-weight: 600;
+  }
+  .lista-simples {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .lista-simples td {
+    padding: 6px 0;
+    border-bottom: 2px solid var(--color-linha);
+    font-size: 13px;
+  }
+  .lista-simples td:last-child {
+    text-align: right;
+    font-weight: 800;
+  }
+  .lista-simples tr.clicavel {
+    cursor: pointer;
+  }
+  .lista-simples tr.clicavel:hover td {
+    color: #3f7393;
+  }
+
+  /* mapa */
+  .mapa path.area {
+    cursor: pointer;
+    transition: fill 0.3s;
+  }
+  .mapa path.area:hover {
+    stroke: var(--color-texto);
+    stroke-width: 2;
+  }
+  .dica {
+    position: fixed;
+    z-index: 60;
+    pointer-events: none;
+    background: var(--color-texto);
+    color: var(--color-fundo);
+    padding: 8px 11px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.4;
+    max-width: 240px;
+  }
+  .dica b {
+    color: #fff;
+  }
+
+  /* seções abaixo do painel: mesma grade de 3 colunas */
+  .secao {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr) 330px;
+    gap: 28px;
+    padding: 56px 0 0;
+    align-items: start;
+  }
+  .secao .leitura {
+    position: sticky;
+    top: 20px;
+  }
+  .secao .leitura h2 {
+    font-size: 34px;
+    line-height: 1.05;
+    margin-bottom: 14px;
+  }
+  .secao .leitura p:not(.rotulo) {
+    color: var(--color-suave);
+    font-size: 15px;
+  }
+  .secao .leitura b {
+    color: var(--color-texto);
+  }
+  .metodo {
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px #cfc9bc;
+    padding: 18px 20px;
+  }
+  .metodo p:not(.rotulo) {
+    font-size: 13px;
+    color: var(--color-suave);
+    margin: 0 0 8px;
+  }
+  .metodo p:last-child {
+    margin: 0;
+  }
+  .metodo b {
+    color: var(--color-texto);
+  }
+  @media (max-width: 1150px) {
+    .secao {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+    .secao .leitura {
+      position: static;
+    }
+  }
+
+  dialog {
+    border: 0;
+    border-radius: 6px;
+    padding: 28px;
+    max-width: 620px;
+    width: calc(100% - 32px);
+    background: var(--color-cartao);
+    color: var(--color-texto);
+  }
+  dialog::backdrop {
+    background: rgb(20 50 74 / 0.45);
+  }
+}
