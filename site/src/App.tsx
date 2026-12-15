@@ -9,6 +9,7 @@ import { REG, criarConsultas } from './lib/consultas.ts'
 import { escala } from './lib/escala.ts'
 import { useEstado } from './lib/estado.ts'
 import type { Bairro, Dados } from './lib/tipos.ts'
+import { Caminho } from './secoes/Caminho.tsx'
 import { Mudou } from './secoes/Mudou.tsx'
 import { Anos, Onde, Quando } from './secoes/Outras.tsx'
 import { Ritmo } from './secoes/Ritmo.tsx'
@@ -126,6 +127,7 @@ function Painel({ D }: { D: Dados }) {
       </div>
 
       <div className="px-7 pt-10 max-[1150px]:px-4">
+        <Caminho Q={Q} mudar={mudar} />
         <Mudou Q={Q} irBairro={irBairro} />
         <Ritmo Q={Q} />
         <Quando Q={Q} />

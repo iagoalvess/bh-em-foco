@@ -6,6 +6,7 @@ Onde, quando e o quê: furtos e roubos registrados em cada regional e bairro de 
 
 - **Mapa:** "Onde há mais" (total ou por km², escolhido na legenda) e "Hora do dia" (o período do dia com mais registros em cada lugar). Regionais primeiro; bairros ao clicar numa regional ou em "Todos os bairros".
 - **Ficha:** da cidade, da regional (com o ranking dos bairros) ou do bairro (registros, intervalo médio entre registros, por km², a mudança em uma frase, período do dia, anos e onde aconteceu).
+- **No seu caminho:** a pessoa escolhe o bairro de saída, o de chegada e, se quiser, um no meio; a página mostra os bairros cruzados pela linha entre eles e os registros **na rua** em cada um. A linha é aproximada (as fontes não têm rua nem coordenada), não é uma rota nem uma nota de risco. Tudo é calculado no navegador; os bairros escolhidos não são salvos, enviados nem postos no link.
 - **Abaixo do painel:** onde mais caiu e onde mais subiu; "este mês foi normal?" (tendência, época do ano e o que esperar no próximo mês); a hora e o dia da semana; a série ano a ano; o tipo de lugar e o alvo.
 - O endereço guarda o estado da tela (`#f~t~12m~0~PA~Savassi`), então o link compartilhado abre igual.
 

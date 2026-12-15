@@ -96,6 +96,8 @@ interface Linha {
   hora: number
   dia: string
   bairro: string
+  /** Aconteceu na rua (via de acesso), e não dentro de loja, casa, ônibus... */
+  rua: boolean
   local: string
   alvo: string
   meio: string
@@ -122,6 +124,7 @@ async function ler(nome: string): Promise<Linha[]> {
       hora: Number.parseInt(col(f, 'Horário Fato'), 10),
       dia: col(f, 'Dia Da Semana Fato'),
       bairro: col(f, 'Bairro - Fato Final'),
+      rua: col(f, 'Descrição Grupo Local Imediato') === 'VIA DE ACESSO',
       local: col(f, 'Descrição Local Imediato'),
       alvo: col(f, 'Alvo'),
       meio: col(f, 'Descrição Meio Utilizado'),
@@ -152,6 +155,7 @@ interface PorBairro {
   fant12: number
   ff6: number[]
   flocais: Contagem
+  rua: Record<'f' | 'fa' | 'r' | 'ra', number[]>
 }
 const B: PorBairro[] = bairros.map(() => ({
   total: 0,
@@ -165,7 +169,16 @@ const B: PorBairro[] = bairros.map(() => ({
   fant12: 0,
   ff6: [0, 0, 0, 0],
   flocais: {},
+  rua: { f: [0, 0, 0, 0], fa: [0, 0, 0, 0], r: [0, 0, 0, 0], ra: [0, 0, 0, 0] },
 }))
+
+/** Conta o registro na rua por período do dia: últimos 12 meses (f, r) e os 12 anteriores (fa, ra). */
+const contarRua = (b: PorBairro, x: Linha, c: 'f' | 'r') => {
+  if (!x.rua) return
+  const p = Math.floor(x.hora / 6)
+  if (J.u12(x.mes)) b.rua[c][p]!++
+  else if (J.a12(x.mes)) b.rua[`${c}a`][p]!++
+}
 
 const cidade = {
   anos: {} as Contagem,
@@ -199,6 +212,7 @@ for (const x of roubos) {
   }
   const b = B[i]!
   b.total++
+  contarRua(b, x, 'r')
   inc(b.anos, x.ano)
   if (J.u12(x.mes)) {
     b.u12++
@@ -234,6 +248,7 @@ for (const x of furtos) {
   if (i === undefined) continue
   const b = B[i]!
   inc(b.fanos, x.ano)
+  contarRua(b, x, 'f')
   if (J.u12(x.mes)) {
     b.fu12++
     b.ff6[Math.floor(x.hora / 6)]!++
@@ -285,6 +300,7 @@ const saida = {
       fant12: x.fant12,
       ff6: x.ff6,
       flocais: top(x.flocais, 3),
+      rua: x.rua,
     }
   }),
   cidade: {

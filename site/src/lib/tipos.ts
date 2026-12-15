@@ -30,6 +30,8 @@ export interface Bairro {
   fant12?: number
   ff6?: number[]
   flocais?: Lista
+  /** Só o que aconteceu na rua, por período do dia: últimos 12 meses (f, r) e os 12 anteriores (fa, ra). */
+  rua: Record<'f' | 'fa' | 'r' | 'ra', number[]>
 }
 
 export interface Dados {
