@@ -897,8 +897,10 @@ function desenharRitmo() {
   const ms = Object.entries(cid().meses).toSorted()
   const M = modelo(ms)
   const pts = ms.map(([m, v], i) => ({ m, v, lo: M.min(i), hi: M.max(i) })).slice(-24)
-  const W = 900,
+  // Largura real do quadro: no celular o texto do eixo fica legível
+  const W = Math.min($('#ritmo-graf').clientWidth || 900, 900),
     H = 240,
+    passo = W < 600 ? 6 : 3,
     max = Math.max(...pts.map((p) => Math.max(p.v, p.hi))),
     min = Math.min(...pts.map((p) => Math.min(p.v, p.lo)))
   const fol = (max - min) * 0.1,
@@ -921,7 +923,7 @@ function desenharRitmo() {
     <polygon class="faixa-n" points="${faixa}"></polygon>
     <polyline class="linha-n" points="${pts.map((p, i) => `${X(i)},${Y(p.v)}`).join(' ')}"></polyline>
     ${pts.map((p, i) => `<circle class="${p.v < p.lo || p.v > p.hi ? 'fora' : ''}" cx="${X(i)}" cy="${Y(p.v)}" r="3.5"><title>${mesNome(p.m)}: ${fmt(p.v)} · o esperado ia de ${fmt(p.lo)} a ${fmt(p.hi)}</title></circle>`).join('')}
-    ${pts.map((p, i) => (i % 3 === 0 || i === pts.length - 1 ? `<text x="${X(i)}" y="${H - 4}" text-anchor="middle">${mesNome(p.m)}</text>` : '')).join('')}
+    ${pts.map((p, i) => (i % passo === 0 || i === pts.length - 1 ? `<text x="${X(i)}" y="${H - 4}" text-anchor="middle">${mesNome(p.m)}</text>` : '')).join('')}
   </svg>`
   $('#ritmo-fonte').textContent =
     `${fora} de ${pts.length} meses ficaram fora da faixa. Os pontos destacados são esses meses.`
@@ -1002,7 +1004,7 @@ function desenharSecoes() {
   const pa = Object.entries(c.anos).toSorted()
   const pico2 = pa.reduce((x, y) => (y[1] > x[1] ? y : x))
   $('#anos-tit').textContent = `${cap(k().nome)} ano a ano`
-  $('#anos-graf').innerHTML = colunas(pa, (n) => (pa.length > 8 ? n : n), ANO_ATUAL, true)
+  $('#anos-graf').innerHTML = colunas(pa, (n) => `<s>${n.slice(0, 2)}</s>${n.slice(2)}`, ANO_ATUAL, true)
   $('#anos-graf').onclick = (e) => {
     const b = e.target.closest('[data-ano]')
     if (b) irAno(b.dataset.ano)

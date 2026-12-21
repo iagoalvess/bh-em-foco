@@ -2452,3 +2452,51 @@ dialog.menu {
   font-size: 20px;
   margin-bottom: 4px;
 }
+
+/* Celular: anos curtos no eixo ('12) e a grade de 100 em cima da lista */
+.eixo s {
+  text-decoration: none;
+}
+@media (max-width: 720px) {
+  .eixo s {
+    font-size: 0;
+  }
+  .eixo s::before {
+    content: '’';
+    font-size: 12px;
+  }
+  #onde-graf .de100 {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  #seg-onde {
+    width: 100%;
+  }
+}
+
+/* Celular: mais enxuto. Títulos menores, menos espaço, listas curtas e só as
+   notas que evitam leitura errada (caminho e tipo de lugar) */
+@media (max-width: 720px) {
+  .secao {
+    margin-top: 48px;
+  }
+  .secao > .capitulo {
+    min-height: 0;
+    padding: 28px 24px;
+    margin-bottom: 16px;
+  }
+  .capitulo h2 {
+    font-size: 38px;
+  }
+  .capitulo .txt {
+    font-size: 16px;
+  }
+  #ritmo .capitulo .nota,
+  #mudou .capitulo .nota,
+  #onde-tit {
+    display: none;
+  }
+  #mudou-listas .cartao:nth-of-type(n + 4) {
+    display: none;
+  }
+}
