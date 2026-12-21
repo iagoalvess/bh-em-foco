@@ -1245,8 +1245,9 @@ function tudo() {
   desenharRitmo()
   desenharCaminho()
 }
-$('#notice').textContent =
-  `Projeto independente · Dados da Sejusp-MG e da Prefeitura de BH até ${D.meta.atualizado}`
+// No celular, a frase curta: a longa quebrava em duas linhas
+$('#notice').innerHTML =
+  `<span class="notice-longo">Projeto independente · Dados da Sejusp-MG e da Prefeitura de BH até ${D.meta.atualizado}</span><span class="notice-curto">Projeto independente · dados até ${D.meta.atualizado}</span>`
 desenharDados()
 tudo()
 

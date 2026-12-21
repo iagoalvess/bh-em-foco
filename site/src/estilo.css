@@ -2539,3 +2539,16 @@ dialog.menu {
 .botao-reg {
   margin-top: 18px;
 }
+
+/* Aviso do topo: a frase curta só no celular */
+.notice-curto {
+  display: none;
+}
+@media (max-width: 720px) {
+  .notice-longo {
+    display: none;
+  }
+  .notice-curto {
+    display: inline;
+  }
+}
