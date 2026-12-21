@@ -2500,3 +2500,42 @@ dialog.menu {
     display: none;
   }
 }
+
+/* Furtos | Roubos | Homicídios: o seletor com três opções */
+.seg.tres {
+  grid-template-columns: repeat(3, 1fr);
+}
+.seg.tres i {
+  width: calc((100% - 10px) / 3);
+}
+.seg.tres[data-v='2'] i {
+  transform: translateX(200%);
+}
+.seg.tres button {
+  padding: 8px 10px;
+}
+.seg.tres button[aria-pressed='false'] {
+  color: var(--texto-2);
+}
+.seg.tres button[aria-pressed='true'] {
+  color: var(--contra);
+}
+.topo .seg.tres {
+  width: 380px;
+}
+@media (max-width: 1180px) {
+  .topo .seg.tres {
+    width: 330px;
+  }
+  .seg.tres button {
+    font-size: 15px;
+  }
+}
+@media (max-width: 860px) {
+  .topo .seg.tres {
+    width: 100%;
+  }
+}
+.botao-reg {
+  margin-top: 18px;
+}

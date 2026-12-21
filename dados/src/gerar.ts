@@ -6,6 +6,7 @@
 //   regionais.csv  PBH, regionais com sigla, nome, área e geometria
 //   roubos.csv     Sejusp-MG, roubos consumados com o alvo (REDS)
 //   furtos-*.csv   Sejusp-MG, furtos consumados (REDS), um arquivo por faixa de anos
+//   homicidios.csv Sejusp-MG, vítimas de homicídio consumado (uma linha por vítima)
 // Todos são baixados por "npm run baixar".
 import { createReadStream, existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline'
@@ -101,6 +102,9 @@ interface Linha {
   local: string
   alvo: string
   meio: string
+  /** Só no arquivo de homicídios: idade aparente e sexo da vítima (saem só em totais da cidade). */
+  idade: number
+  sexo: string
 }
 /** Lê um CSV grande da Sejusp em fluxo (centenas de MB) e devolve só as linhas de Belo Horizonte. */
 async function ler(nome: string): Promise<Linha[]> {
@@ -128,6 +132,8 @@ async function ler(nome: string): Promise<Linha[]> {
       local: col(f, 'Descrição Local Imediato'),
       alvo: col(f, 'Alvo'),
       meio: col(f, 'Descrição Meio Utilizado'),
+      idade: Number.parseInt(col(f, 'Idade Aparente'), 10),
+      sexo: col(f, 'Sexo'),
     })
   }
   return out
@@ -140,6 +146,7 @@ const arqFurtos = readdirSync(BRUTOS)
   .toSorted()
 if (!arqFurtos.length) throw new Error('Falta dados/brutos/furtos-*.csv. Rode "npm run baixar".')
 for (const n of arqFurtos) for (const x of await ler(n)) furtos.push(x)
+const homicidios = await ler('homicidios.csv')
 const ultimo = roubos.reduce((m, x) => (x.mes > m ? x.mes : m), '')
 const J = janelas(ultimo)
 
@@ -156,6 +163,11 @@ interface PorBairro {
   ff6: number[]
   flocais: Contagem
   rua: Record<'f' | 'fa' | 'r' | 'ra', number[]>
+  hanos: Contagem
+  hu12: number
+  hant12: number
+  hf6: number[]
+  h36: number
 }
 const B: PorBairro[] = bairros.map(() => ({
   total: 0,
@@ -170,6 +182,11 @@ const B: PorBairro[] = bairros.map(() => ({
   ff6: [0, 0, 0, 0],
   flocais: {},
   rua: { f: [0, 0, 0, 0], fa: [0, 0, 0, 0], r: [0, 0, 0, 0], ra: [0, 0, 0, 0] },
+  hanos: {},
+  hu12: 0,
+  hant12: 0,
+  hf6: [0, 0, 0, 0],
+  h36: 0,
 }))
 
 /** Conta o registro na rua por período do dia: últimos 12 meses (f, r) e os 12 anteriores (fa, ra). */
@@ -257,6 +274,63 @@ for (const x of furtos) {
   if (J.a12(x.mes)) b.fant12++
 }
 
+// Homicídios: poucos por bairro, então o painel só mostra a cidade e as regionais; no bairro, o total de 3 anos.
+// Hora, dia, meio e perfil das vítimas: últimos 36 meses e só totais da cidade, nunca caso a caso.
+const ini36 = somarMeses(ultimo, -35)
+const FAIXAS: [string, number][] = [
+  ['Até 17 anos', 17],
+  ['18 a 24 anos', 24],
+  ['25 a 29 anos', 29],
+  ['30 a 39 anos', 39],
+  ['40 a 59 anos', 59],
+  ['60 anos ou mais', 999],
+]
+const homicidio = {
+  anos: {} as Contagem,
+  meses: {} as Contagem,
+  horas: Array<number>(24).fill(0),
+  dias: {} as Contagem,
+  meios: {} as Contagem,
+  locais: {} as Contagem,
+  idades: {} as Contagem,
+  sexo: {} as Contagem,
+  n36: 0,
+  semBairro: 0,
+  total: 0,
+}
+for (const x of homicidios) {
+  if (x.mes > ultimo) continue
+  homicidio.total++
+  inc(homicidio.anos, x.ano)
+  inc(homicidio.meses, x.mes)
+  const em36 = x.mes >= ini36
+  if (em36) {
+    homicidio.n36++
+    if (!Number.isNaN(x.hora)) homicidio.horas[x.hora] = (homicidio.horas[x.hora] ?? 0) + 1
+    inc(homicidio.dias, x.dia)
+    inc(homicidio.meios, x.meio)
+    inc(homicidio.locais, x.local)
+    inc(homicidio.sexo, x.sexo)
+    const fx =
+      Number.isNaN(x.idade) || x.idade <= 0 ? 'Idade não informada' : FAIXAS.find(([, m]) => x.idade <= m)![0]
+    inc(homicidio.idades, fx)
+  }
+  if (x.bairro === 'DESCONHECIDO') {
+    homicidio.semBairro++
+    continue
+  }
+  const i = casar(x.bairro)
+  if (i === undefined) continue
+  const b = B[i]!
+  inc(b.hanos, x.ano)
+  if (em36) b.h36++
+  if (J.u12(x.mes)) {
+    b.hu12++
+    if (!Number.isNaN(x.hora)) b.hf6[Math.floor(x.hora / 6)]!++
+  }
+  if (J.a12(x.mes)) b.hant12++
+}
+
 const ultimos36 = (o: Contagem) =>
   Object.fromEntries(
     Object.entries(o)
@@ -301,6 +375,11 @@ const saida = {
       ff6: x.ff6,
       flocais: top(x.flocais, 3),
       rua: x.rua,
+      hanos: x.hanos,
+      hu12: x.hu12,
+      hant12: x.hant12,
+      hf6: x.hf6,
+      h36: x.h36,
     }
   }),
   cidade: {
@@ -311,10 +390,21 @@ const saida = {
     meses: ultimos36(cidade.meses),
   },
   furto: { ...furto, locais: top(furto.locais), meses: ultimos36(furto.meses) },
+  homicidio: {
+    ...homicidio,
+    meios: top(homicidio.meios, 6),
+    locais: top(homicidio.locais),
+    idades: FAIXAS.map(([f]) => [f, homicidio.idades[f] ?? 0]),
+    idadeNaoInformada: homicidio.idades['Idade não informada'] ?? 0,
+    sexo: top(homicidio.sexo),
+    meses: ultimos36(homicidio.meses),
+  },
 }
 
 writeFileSync(SAIDA, JSON.stringify(saida))
-console.log(`janela ${saida.meta.janela} · roubos BH ${roubos.length} · furtos BH ${furtos.length}`)
+console.log(
+  `janela ${saida.meta.janela} · roubos BH ${roubos.length} · furtos BH ${furtos.length} · homicídios BH ${homicidio.total}`,
+)
 console.log(
   `sem bairro ${semBairro} · bairro sem correspondência ${semMatch} · ${statSync(SAIDA).size} bytes em ${SAIDA}`,
 )

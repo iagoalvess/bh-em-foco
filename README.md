@@ -1,6 +1,6 @@
 # BH em Foco
 
-Onde, quando e o quê: furtos e roubos registrados em cada regional e bairro de Belo Horizonte. O mapa abre pelas regionais, desce aos bairros com um clique e mostra, em palavras simples, o que caiu, o que subiu e o que se manteve nos últimos 12 meses. Não tem servidor nem cadastro: é uma página estática que lê um JSON gerado a partir dos dados abertos da Sejusp-MG e da Prefeitura.
+Onde, quando e o quê: furtos, roubos e homicídios registrados em cada regional e bairro de Belo Horizonte. O mapa abre pelas regionais, desce aos bairros com um clique e mostra, em palavras simples, o que caiu, o que subiu e o que se manteve nos últimos 12 meses. Não tem servidor nem cadastro: é uma página estática que lê um JSON gerado a partir dos dados abertos da Sejusp-MG e da Prefeitura.
 
 ## O que a página mostra
 
@@ -8,6 +8,7 @@ Onde, quando e o quê: furtos e roubos registrados em cada regional e bairro de 
 - **Ficha:** da cidade, da regional (com o ranking dos bairros) ou do bairro (registros, intervalo médio entre registros, por km², a mudança em uma frase, período do dia, anos e onde aconteceu).
 - **No seu caminho:** a pessoa escolhe o bairro de saída, o de chegada e, se quiser, um no meio; a página mostra os bairros cruzados pela linha entre eles e os registros **na rua** em cada um. A linha é aproximada (as fontes não têm rua nem coordenada), não é uma rota nem uma nota de risco. Tudo é calculado no navegador; os bairros escolhidos não são salvos, enviados nem postos no link.
 - **Abaixo do painel:** onde mais caiu e onde mais subiu; "o último mês fugiu do padrão?" (tendência, época do ano e o que esperar no próximo mês); a hora e o dia da semana; a série ano a ano; onde acontece (de cada 100 registros) e quem foi roubado.
+- **Homicídios:** como são poucos por bairro, o painel fica na cidade e nas regionais (sem mapa nem ranking de bairros, sem "onde mudou" nem caminho). Ao buscar um bairro, mostra só o total de 3 anos. Hora, dia, meio e perfil das vítimas (sexo e faixa de idade) são totais da cidade em 3 anos; nada caso a caso.
 - O endereço guarda o estado da tela (`#t=r&p=2025&b=Savassi`), então o link compartilhado abre igual.
 
 ## A estatística, por trás
@@ -61,7 +62,7 @@ npm run deploy     # build e publicação no Cloudflare Pages (bh-em-foco.pages.
 
 O bairro escrito no registro é casado com o da PBH pelo nome exato (sem acento) e, se não houver, pelo nome sem prefixo como "Vila", desde que isso não deixe dúvida entre dois bairros. A janela de 12 meses termina no último mês presente na base de roubos. Ocorrências com bairro "DESCONHECIDO" contam no total da cidade, mas ficam fora do mapa; a página diz quanto isso representa.
 
-O `bh.json` que está no repositório foi gerado com as bases atualizadas até outubro de 2026 (roubos desde 2015, furtos desde 2012).
+O `bh.json` que está no repositório foi gerado com as bases atualizadas até outubro de 2026 (roubos desde 2015, furtos e homicídios desde 2012).
 
 ## Licenças
 

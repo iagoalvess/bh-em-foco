@@ -54,9 +54,14 @@ const ANO_ATUAL = '2026'
 const K = {
   f: { u: 'fu12', a: 'fant12', p: 'ff6', anos: 'fanos', loc: 'flocais', nome: 'furtos', um: 'furto' },
   r: { u: 'u12', a: 'ant12', p: 'f6', anos: 'anos', loc: null, nome: 'roubos', um: 'roubo' },
+  h: { u: 'hu12', a: 'hant12', p: 'hf6', anos: 'hanos', loc: null, nome: 'homicídios', um: 'homicídio' },
 }
 const k = () => K[S.tipo]
-const cid = () => (S.tipo === 'f' ? D.furto : D.cidade)
+const CID = { f: 'furto', r: 'cidade', h: 'homicidio' }
+const cid = () => D[CID[S.tipo]]
+// Homicídios: poucos por bairro (a maioria tem 0, 1 ou 2 por ano). O painel fica nas regionais e na cidade,
+// sem ranking nem mapa de bairros; no bairro, só o total de 3 anos.
+const H = () => S.tipo === 'h'
 
 /* ---------- Estado, guardado no link (menos o caminho, que é só da página) ---------- */
 const S = {
@@ -73,7 +78,7 @@ const S = {
 }
 ;(function lerLink() {
   const p = new URLSearchParams(location.hash.slice(1))
-  if (p.get('t') === 'r') S.tipo = 'r'
+  if (K[p.get('t')]) S.tipo = p.get('t')
   if (p.get('p') && /^\d{4}$/.test(p.get('p'))) S.per = p.get('p')
   if (p.get('m') === 'hora') S.met = 'hora'
   if (p.get('h') && +p.get('h') >= 0 && +p.get('h') < 4) S.hora = +p.get('h')
@@ -87,7 +92,7 @@ const S = {
 })()
 function gravarLink() {
   const p = new URLSearchParams()
-  if (S.tipo === 'r') p.set('t', 'r')
+  if (S.tipo !== 'f') p.set('t', S.tipo)
   if (S.per !== '12m') p.set('p', S.per)
   if (S.met === 'hora') {
     p.set('m', 'hora')
@@ -139,7 +144,31 @@ const regiao = (s) => ({
   ...agrega(D.bairros.filter((b) => b.reg === s)),
   area: D.regionais.find((r) => r.sigla === s).area,
 })
-const cidade = () => agrega(D.bairros)
+// O total da cidade inclui os registros sem bairro (que ficam fora do mapa e das regionais)
+const maisMeses = (m, n) => {
+  const t = +m.slice(0, 4) * 12 + +m.slice(5) - 1 + n
+  return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}`
+}
+function cidade() {
+  const g = agrega(D.bairros)
+  if (horaAtiva()) return g
+  const c = cid(),
+    fim = D.meta.ultimoMes
+  const entre = (a, b) =>
+    soma(
+      Object.entries(c.meses)
+        .filter(([m]) => m >= a && m <= b)
+        .map(([, v]) => v),
+    )
+  if (S.per === '12m') {
+    g.u = entre(maisMeses(fim, -11), fim)
+    g.a = entre(maisMeses(fim, -23), maisMeses(fim, -12))
+  } else {
+    g.u = c.anos[S.per] || 0
+    g.a = S.per === ANO_ATUAL ? null : (c.anos[S.per - 1] ?? null)
+  }
+  return g
+}
 
 // A estatística decide por trás; a tela só mostra a conclusão (regra do GOSTO.md).
 // ponytail: aproximação de Poisson (|u−a| > 1,96·√(u+a)); o site real usa lib/estatistica.ts.
@@ -251,7 +280,8 @@ $$('[data-tipo]').forEach(
     (b.onclick = () => {
       S.tipo = b.dataset.tipo
       S.pag = 0
-      if (S.tipo === 'f' && +S.per < 2022) S.per = '12m'
+      if ((S.tipo === 'f' && +S.per < 2022) || !(S.per in cid().anos)) S.per = '12m'
+      if (H()) S.todos = false
       tudo()
     }),
 )
@@ -366,7 +396,7 @@ const cor = (c) => (c < 0 ? 'var(--vazio)' : `var(--c${c})`)
 let caixaReg = {}
 function desenharMapa() {
   const svg = $('#mapa')
-  const soRegionais = !S.reg && !S.todos
+  const soRegionais = H() || (!S.reg && !S.todos)
   const titulo = (nome, u, area) =>
     `${nome}: ${fmt(u)} ${u === 1 ? k().um : k().nome} ${quando()}${S.unid === 'km' ? ` · ${fmt(dens(u, area))} por km²` : ''}`
   let html = ''
@@ -376,7 +406,7 @@ function desenharMapa() {
     html = rs
       .map(
         ({ r, g }) =>
-          `<path data-id="${r.sigla}" d="${r.d}" style="fill:${cor(cl(medida(g.u, r.area)))}"><title>${titulo(REG[r.sigla], g.u, r.area)}</title></path>`,
+          `<path data-id="${r.sigla}" class="${r.sigla === S.reg ? 'sel' : ''}" d="${r.d}" style="fill:${cor(cl(medida(g.u, r.area)))}"><title>${titulo(REG[r.sigla], g.u, r.area)}</title></path>`,
       )
       .join('')
   } else {
@@ -404,7 +434,7 @@ function desenharMapa() {
 
   // enquadramento: cidade inteira ou a regional escolhida; o zoom aproxima a partir do centro
   let [x, y, w, h] = [0, 0, 1000, 1444]
-  if (S.reg) {
+  if (S.reg && !soRegionais) {
     if (!caixaReg[S.reg]) {
       const bb = $$('path[data-b]', svg).map((p) => p.getBBox())
       const x0 = Math.min(...bb.map((r) => r.x)),
@@ -533,7 +563,11 @@ function desenharMapa() {
       corpo = `<p class="dm-num"><b>${fmt(u)}</b> ${u === 1 ? k().um : k().nome} ${quando()}</p>
         <p class="dm-km">${fmt(dens(u, area))} por km²</p>
         ${horaAtiva() ? '' : `<p class="dm-mud ${dir(m)}">${m.s} ${m.t}${m.pct !== undefined ? ' <small>' + contra() + '</small>' : ''}</p>`}`
-      extra = p.dataset.b ? 'Clique para ver a ficha' : 'Clique para ver os bairros'
+      extra = p.dataset.b
+        ? 'Clique para ver a ficha'
+        : H()
+          ? 'Clique para ver a regional'
+          : 'Clique para ver os bairros'
     }
     dica.innerHTML = `<p class="passo">${passo}</p><p class="dm-nome">${nome}</p>${corpo}<p class="dm-pe">${extra}</p>`
     dica.hidden = false
@@ -582,7 +616,7 @@ function desenharMapa() {
     }
   }
   $$('#todos button').forEach((b) => (b.ariaPressed = String((b.dataset.todos === '1') === S.todos)))
-  $('#todos').hidden = !!S.reg
+  $('#todos').hidden = !!S.reg || H()
 
   const seg = $('#seg-met')
   seg.dataset.v = S.met === 'hora' ? 1 : 0
@@ -666,7 +700,7 @@ function desvioDias(dv) {
   const media = soma(dv.map((x) => x[1])) / dv.length
   const d = dv.map(([n, v]) => [n, Math.round((v / media - 1) * 100), v])
   const max = Math.max(...d.map((x) => Math.abs(x[1])), 1)
-  return `<ul class="desvio">${d.map(([n, p, v]) => `<li title="${n}: ${fmt(v)} registros"><span>${n}</span><span class="eixo-d"><i class="${p >= 0 ? 'acima' : 'abaixo'}" style="width:${(Math.abs(p) / max) * 50}%"></i></span><b>${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.abs(p)}%</b></li>`).join('')}</ul><p class="fonte">Em relação à média de ${fmt(media)} registros por dia. Barra para a direita: acima da média; para a esquerda: abaixo.</p>`
+  return `<ul class="desvio">${d.map(([n, p, v]) => `<li title="${n}: ${fmt(v)} registros"><span>${n}</span><span class="eixo-d"><i class="${p >= 0 ? 'acima' : 'abaixo'}" style="width:${(Math.abs(p) / max) * 50}%"></i></span><b>${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.abs(p)}%</b></li>`).join('')}</ul><p class="fonte">Em relação à média de ${fmt(media)} registros em cada dia da semana. Barra para a direita: acima da média; para a esquerda: abaixo.</p>`
 }
 function barras(pares, total, max = Math.max(...pares.map((p) => p[1]), 1)) {
   return `<ul class="barras">${pares.map(([n, v]) => `<li class="${v === max ? 'top' : ''}"><span>${n}</span><span class="tr"><i style="width:${(v / max) * 100}%"></i></span><span>${total ? Math.round((v / total) * 100) + '%' : fmt(v)}</span></li>`).join('')}</ul>`
@@ -691,6 +725,10 @@ function desenharFicha() {
     foto,
     extra = '',
     pe = ''
+  if (b && H()) {
+    desenharFichaHomicidioBairro(b)
+    return
+  }
   if (b) {
     nome = b.nome
     passo = `Bairro · Regional ${REG[b.reg]}`
@@ -711,11 +749,15 @@ function desenharFicha() {
     nome = REG[S.reg]
     passo = 'Regional'
     foto = fotoDe(S.reg)
-    const lista = bairrosDaReg(),
+    const lista = H() ? [] : bairrosDaReg(),
       pags = Math.ceil(lista.length / POR_PAG)
     S.pag = Math.min(S.pag, pags - 1)
     const pag = lista.slice(S.pag * POR_PAG, (S.pag + 1) * POR_PAG)
-    extra = `<div><p class="rotulo">Bairros com mais ${k().nome} · ${lista.length} no total</p><ul class="lista-b">${pag.map((x, j) => `<li><button type="button" data-b="${D.bairros.indexOf(x)}"><span>${S.pag * POR_PAG + j + 1}. ${x.nome}</span><span class="v">${fmt(cur(x))}</span></button></li>`).join('')}</ul>
+    if (H())
+      extra =
+        '<p class="fonte">Por bairro os números são pequenos demais para comparar, então ficamos nas regionais. Ao buscar um bairro, mostramos o total de 3 anos.</p>'
+    else
+      extra = `<div><p class="rotulo">Bairros com mais ${k().nome} · ${lista.length} no total</p><ul class="lista-b">${pag.map((x, j) => `<li><button type="button" data-b="${D.bairros.indexOf(x)}"><span>${S.pag * POR_PAG + j + 1}. ${x.nome}</span><span class="v">${fmt(cur(x))}</span></button></li>`).join('')}</ul>
       <div class="pag"><button type="button" data-p="-1" ${S.pag ? '' : 'disabled'} aria-label="Anteriores">‹</button><span>${S.pag + 1} de ${pags}</span><button type="button" data-p="1" ${S.pag < pags - 1 ? '' : 'disabled'} aria-label="Próximos">›</button></div></div>`
   } else {
     g = cidade()
@@ -751,8 +793,13 @@ function desenharFicha() {
     const diaTop = DS.reduce((x, y) => ((c.dias[y] || 0) > (c.dias[x] || 0) ? y : x))
     const totDias = soma(Object.values(c.dias)),
       loc0 = (c.locais || [])[0]
+    const quarto = H()
+      ? `<div><b>${Math.round((c.meios[0][1] / totDias) * 100)} de cada 100</b>foram com arma de fogo</div>`
+      : loc0
+        ? `<div><b>${Math.round((loc0[1] / totDias) * 100)} de cada 100</b>${k().nome} acontecem ${nomeLocal(loc0[0]) === 'Na rua' ? 'na rua' : 'em ' + nomeLocal(loc0[0]).toLowerCase()}</div>`
+        : ''
     blocos.push(`<div class="fatos"><div><b>${pico}h às ${pico + 1}h</b>a hora com mais registros</div><div><b>A cada ${cadaTanto(g.u)}</b>um ${k().um} é registrado na cidade, em média</div>
-      <div><b>${cap(diaTop).replace('-Feira', '-feira')}</b>o dia da semana com mais registros</div>${loc0 ? `<div><b>${Math.round((loc0[1] / totDias) * 100)} de cada 100</b>${k().nome} acontecem ${nomeLocal(loc0[0]) === 'Na rua' ? 'na rua' : 'em ' + nomeLocal(loc0[0]).toLowerCase()}</div>` : ''}</div>`)
+      <div><b>${cap(diaTop).replace('-Feira', '-feira')}</b>o dia da semana com mais registros</div>${quarto}</div>`)
   }
   // a lista de lugares traz só os mais comuns: a porcentagem é sobre o total de registros, não sobre a soma da lista
   const tl = b ? g.u : soma(Object.values(c.dias))
@@ -795,6 +842,23 @@ function desenharFicha() {
   }
 }
 
+// Bairro com homicídios: só o total de 3 anos, sem comparação nem ranking (os números são pequenos demais)
+function desenharFichaHomicidioBairro(b) {
+  const foto = fotoDe(b.reg)
+  $('#ficha').innerHTML = `<div class="ficha-foto" style="background-image:url(${urlFoto(foto[0])})">
+      <div><p class="passo">Bairro · Regional ${REG[b.reg]}</p><h2 class="${b.nome.length > 19 ? 'longo' : ''}">${b.nome}</h2></div>
+    </div>
+    <div class="ficha-corpo">
+      <div><p class="big-n">${fmt(b.h36)} <small>${b.h36 === 1 ? 'homicídio' : 'homicídios'} nos últimos 3 anos</small></p></div>
+      <p class="fonte" style="font-size:15px">Por bairro os números são pequenos: um caso a mais ou a menos muda tudo. Por isso não comparamos bairros nem anos aqui.</p>
+      <button type="button" class="botao-reg" data-reg="${b.reg}">Ver a regional ${REG[b.reg]}</button>
+    </div>`
+  $('#ficha').onclick = (e) => {
+    const t = e.target.closest('[data-reg]')
+    if (t) irReg(t.dataset.reg)
+  }
+}
+
 /* ---------- No seu caminho ---------- */
 const bairrosNoCaminho = (paradas) => noCaminho(D.bairros, paradas)
 // Anéis do contorno ("M1 2L3 4Z"), para enquadrar o mapa pequeno do caminho
@@ -814,7 +878,7 @@ const C = {
   ate: D.bairros.find((b) => b.nome === 'Savassi'),
 }
 // Registros na rua nos últimos 12 meses, somando os períodos do dia
-const naRua = (b) => (b.rua ? soma(b.rua[S.tipo]) : null)
+const naRua = (b) => (b.rua?.[S.tipo] ? soma(b.rua[S.tipo]) : null)
 for (const campo of ['de', 'por', 'ate']) {
   const raiz = $(`[data-busca=${campo}]`)
   ligarBusca(raiz, (b, input) => {
@@ -937,6 +1001,16 @@ function colunas(pares, rotulos, parcial, clicavel) {
     <div class="eixo">${pares.map(([n], i) => `<span>${rotulos(n, i)}</span>`).join('')}</div>`
 }
 function desenharSecoes() {
+  // Homicídios: sem caminho nem "onde mudou" (são por bairro); hora, dia e perfil em 3 anos
+  $('#caminho').style.display = H() ? 'none' : ''
+  $('#mudou').style.display = H() ? 'none' : ''
+  const janela = H() ? 'Toda a cidade · últimos 3 anos' : 'Toda a cidade · últimos 12 meses'
+  $('#quando .passo').textContent = janela
+  $('#onde .passo').textContent = janela
+  fotoOnde()
+  $('#quando .fonte').textContent = H()
+    ? 'A hora é a anotada no boletim de ocorrência.'
+    : 'A hora é a que a vítima informou. Muito furto só é percebido depois, então ela é aproximada.'
   // Onde mais caiu e mais subiu (sempre 12 meses)
   const bs = D.bairros
     .map((b) => ({ b, u: b[k().u] || 0, a: b[k().a] || 0 }))
@@ -997,9 +1071,10 @@ function desenharSecoes() {
   const dv = DIAS.map((d) => [cap(d).replace('-Feira', ''), c.dias[d] || 0])
   $('#dias').innerHTML = desvioDias(dv)
   const util = soma(dv.slice(1, 6).map((x) => x[1])) / 5,
-    fds = (dv[0][1] + dv[6][1]) / 2
+    fds = (dv[0][1] + dv[6][1]) / 2,
+    dif = Math.round((fds / util - 1) * 100)
   $('#quando-txt').innerHTML =
-    `O horário com mais ${k().nome} é <b>das ${pico}h às ${pico + 1}h</b>; o com menos, das ${vale}h às ${vale + 1}h. No sábado e no domingo há <b>${Math.round((1 - fds / util) * 100)}% menos</b> registros por dia do que nos dias úteis.`
+    `O horário com mais ${k().nome} é <b>das ${pico}h às ${pico + 1}h</b>; o com menos, das ${vale}h às ${vale + 1}h. No sábado e no domingo há <b>${Math.abs(dif)}% ${dif > 0 ? 'mais' : 'menos'}</b> registros por dia do que nos dias úteis.`
 
   const pa = Object.entries(c.anos).toSorted()
   const pico2 = pa.reduce((x, y) => (y[1] > x[1] ? y : x))
@@ -1009,43 +1084,103 @@ function desenharSecoes() {
     const b = e.target.closest('[data-ano]')
     if (b) irAno(b.dataset.ano)
   }
-  $('#anos-txt').innerHTML =
-    `O ano com mais registros foi <b>${pico2[0]}</b>, com ${fmt(pico2[1])}. Em ${pa.at(-2)[0]}, foram <b>${fmt(pa.at(-2)[1])}</b>. `
+  const [a0, n0] = pa[0],
+    [a1, n1] = pa.at(-2)
+  $('#anos-txt').innerHTML = H()
+    ? `Em ${a0}, foram <b>${fmt(n0)}</b>. Em ${a1}, <b>${fmt(n1)}</b>: ${Math.round((1 - n1 / n0) * 100)}% menos.`
+    : `O ano com mais registros foi <b>${pico2[0]}</b>, com ${fmt(pico2[1])}. Em ${pa.at(-2)[0]}, foram <b>${fmt(pa.at(-2)[1])}</b>. `
 
   // a lista de lugares traz só os 8 mais comuns: o total vem dos dias, que cobrem todos os registros
   const loc = c.locais || [],
     tl = soma(Object.values(c.dias))
   desenharOnde(loc, tl)
-  $('#onde-txt').innerHTML =
-    `De cada 100 ${k().nome}, <b>${Math.round((loc[0][1] / tl) * 100)} acontecem na rua</b>. Depois vêm ${nomeLocal(loc[1][0]).toLowerCase()} e ${nomeLocal(loc[2][0]).toLowerCase()}.`
+  $('#onde h2').textContent = H() ? 'Como acontece e quem são as vítimas' : 'Onde acontece e quem é roubado'
+  $('#onde .nota').innerHTML = H()
+    ? '<p><b>Cada número é uma pessoa.</b> Mostramos só totais da cidade, nunca um caso.</p>'
+    : NOTA_ONDE
+  if (H())
+    $('#onde-txt').innerHTML =
+      `De cada 100 homicídios, <b>${Math.round((c.meios[0][1] / tl) * 100)} foram com arma de fogo</b> e ${Math.round((loc[0][1] / tl) * 100)} aconteceram na rua.`
+  else
+    $('#onde-txt').innerHTML =
+      `De cada 100 ${k().nome}, <b>${Math.round((loc[0][1] / tl) * 100)} acontecem na rua</b>. Depois vêm ${nomeLocal(loc[1][0]).toLowerCase()} e ${nomeLocal(loc[2][0]).toLowerCase()}.`
+}
+
+// Nos homicídios, a foto do Mercado Central (cheia de cor) não combina: troca por uma mais sóbria
+function fotoOnde() {
+  const h = $('#onde > header')
+  const [f, n] = H()
+    ? ['igrejinha', 'Igreja de São Francisco de Assis, Pampulha']
+    : ['mercado', 'Mercado Central']
+  h.style.setProperty('--foto', `url(/fotos/${f}.webp)`)
+  const s = $('.attr span', h)
+  if (s) s.textContent = `${n}. Foto: Pedro Vilela / Ministério do Turismo, domínio público.`
 }
 
 // Onde aconteceu | Quem foi roubado: um quadro, o mesmo gráfico, duas perguntas
+// (nos homicídios: Como aconteceu | Quem eram as vítimas)
+const NOTA_ONDE = $('#onde .nota').innerHTML
+const MEIO = {
+  'ARMAS DE FOGO': 'Arma de fogo',
+  'INSTRUMENTO CONTUNDENTE / CORTANTE / PERFURANTE (ARMA BRANCA)': 'Faca ou outro objeto',
+  'AGRESSAO FISICA SEM EMPREGO DE INSTRUMENTOS': 'Agressão sem objeto',
+}
 let verOnde = 0
+function graficoHomicidio(tl) {
+  const h = D.homicidio
+  if (!verOnde)
+    return deCada100(
+      h.meios.filter(([m]) => MEIO[m]).map(([m, n]) => [MEIO[m], n]),
+      tl,
+      'Outros ou não informado',
+      (nome, n) => `<b>${n} de cada 100</b> homicídios foram com ${nome.toLowerCase()}.`,
+    )
+  const i = Object.fromEntries(h.idades)
+  const tot = soma(h.idades.map((x) => x[1])) + h.idadeNaoInformada
+  const homens = (h.sexo.find(([s]) => s === 'MASCULINO') || [0, 0])[1]
+  const jovens = i['Até 17 anos'] + i['18 a 24 anos'] + i['25 a 29 anos']
+  return deCada100(
+    [
+      ['Até 29 anos', jovens],
+      ['30 a 39 anos', i['30 a 39 anos']],
+      ['40 anos ou mais', i['40 a 59 anos'] + i['60 anos ou mais']],
+    ],
+    tot,
+    'Idade não informada',
+    () =>
+      `<b>${Math.round((homens / tot) * 100)} de cada 100</b> vítimas eram homens; ${Math.round((jovens / tot) * 100)} tinham até 29 anos.`,
+  )
+}
 function desenharOnde(loc, tl) {
   const al = D.cidade.alvos,
     ta = soma(al.map((x) => x[1]))
   const seg = $('#seg-onde')
   seg.dataset.v = verOnde
-  $$('button', seg).forEach((b) => (b.ariaPressed = String(+b.dataset.ver === verOnde)))
-  $('#onde-tit').textContent = verOnde ? 'Quem foi roubado' : 'Onde aconteceu'
-  $('#onde-graf').innerHTML = verOnde
-    ? deCada100(
-        al
-          .filter(([l]) => l !== 'Outros')
-          .slice(0, 4)
-          .map(([l, n]) => [nomeAlvo(l), n]),
-        ta,
-        'Outras vítimas',
-        (nome, n) => `Em <b>${n} de cada 100</b> roubos, a vítima foi uma ${nome.toLowerCase()}.`,
-      )
-    : deCada100(
-        loc.slice(0, 4).map(([l, n]) => [nomeLocal(l), n]),
-        tl,
-        'Outros lugares',
-        (nome, n) =>
-          `<b>${n} de cada 100</b> ${k().nome} acontecem ${nome === 'Na rua' ? 'na rua' : 'em ' + nome.toLowerCase()}.`,
-      )
+  const rot = H() ? ['Como aconteceu', 'Quem eram as vítimas'] : ['Onde aconteceu', 'Quem foi roubado']
+  $$('button', seg).forEach((b) => {
+    b.ariaPressed = String(+b.dataset.ver === verOnde)
+    b.textContent = rot[+b.dataset.ver]
+  })
+  $('#onde-tit').textContent = rot[verOnde]
+  $('#onde-graf').innerHTML = H()
+    ? graficoHomicidio(tl)
+    : verOnde
+      ? deCada100(
+          al
+            .filter(([l]) => l !== 'Outros')
+            .slice(0, 4)
+            .map(([l, n]) => [nomeAlvo(l), n]),
+          ta,
+          'Outras vítimas',
+          (nome, n) => `Em <b>${n} de cada 100</b> roubos, a vítima foi uma ${nome.toLowerCase()}.`,
+        )
+      : deCada100(
+          loc.slice(0, 4).map(([l, n]) => [nomeLocal(l), n]),
+          tl,
+          'Outros lugares',
+          (nome, n) =>
+            `<b>${n} de cada 100</b> ${k().nome} acontecem ${nome === 'Na rua' ? 'na rua' : 'em ' + nome.toLowerCase()}.`,
+        )
   seg.onclick = (e) => {
     const b = e.target.closest('[data-ver]')
     if (b) {
@@ -1069,6 +1204,12 @@ function desenharDados() {
       'st-ok',
       'Roubos registrados · Secretaria de Segurança de Minas (Sejusp-MG)',
       `Registros de ${Object.keys(D.cidade.anos).toSorted()[0]} até ${D.meta.atualizado}, por bairro, hora, dia, tipo de lugar e vítima.`,
+    ],
+    [
+      '✓',
+      'st-ok',
+      'Vítimas de homicídio · Secretaria de Segurança de Minas (Sejusp-MG)',
+      `Vítimas de ${Object.keys(D.homicidio.anos).toSorted()[0]} até ${D.meta.atualizado}, uma linha por pessoa. Aqui só aparecem totais: da cidade, das regionais e de cada bairro em 3 anos.`,
     ],
     [
       '◷',
@@ -1097,7 +1238,7 @@ function painel() {
 }
 function tudo() {
   const seg = $('#seg-tipo')
-  seg.dataset.v = S.tipo === 'r' ? 1 : 0
+  seg.dataset.v = Object.keys(K).indexOf(S.tipo)
   $$('button', seg).forEach((b) => (b.ariaPressed = String(b.dataset.tipo === S.tipo)))
   painel()
   desenharSecoes()
@@ -1113,11 +1254,11 @@ tudo()
 const TEXTOS = {
   ler: [
     'Como ler',
-    '<p>O mapa abre com o total de registros dos últimos 12 meses. Escolha “Por km²” para comparar lugares de tamanhos diferentes. A legenda mostra como as cores vão de menos a mais registros.</p><p>“Caiu” e “Subiu” só aparecem quando a mudança é grande o bastante para não ser coincidência. Se não, dizemos que se manteve.</p><dl><dt>Registro</dt><dd>Cada boletim de ocorrência feito na polícia.</dd><dt>Por km²</dt><dd>Registros divididos pela área do lugar. Serve para comparar lugares de tamanhos diferentes.</dd><dt>Manteve</dt><dd>Variou pouco: pode ser só a diferença comum de um ano para o outro.</dd><dt>Parecido com os meses anteriores</dt><dd>O mês ficou dentro da faixa do esperado para ele.</dd><dt>Furto e roubo</dt><dd>Furto é sem violência. Roubo é com ameaça ou violência.</dd></dl>',
+    '<p>O mapa abre com o total de registros dos últimos 12 meses. Escolha “Por km²” para comparar lugares de tamanhos diferentes. A legenda mostra como as cores vão de menos a mais registros.</p><p>“Caiu” e “Subiu” só aparecem quando a mudança é grande o bastante para não ser coincidência. Se não, dizemos que se manteve.</p><dl><dt>Registro</dt><dd>Cada boletim de ocorrência feito na polícia.</dd><dt>Por km²</dt><dd>Registros divididos pela área do lugar. Serve para comparar lugares de tamanhos diferentes.</dd><dt>Manteve</dt><dd>Variou pouco: pode ser só a diferença comum de um ano para o outro.</dd><dt>Parecido com os meses anteriores</dt><dd>O mês ficou dentro da faixa do esperado para ele.</dd><dt>Furto e roubo</dt><dd>Furto é sem violência. Roubo é com ameaça ou violência.</dd><dt>Homicídio</dt><dd>Quando uma pessoa mata outra de propósito. Contamos as vítimas: se duas pessoas morrem no mesmo caso, são dois homicídios.</dd></dl>',
   ],
   privacidade: [
     'Privacidade',
-    '<p>Não pedimos nome, e-mail nem endereço. Não há conta, cookies nem rastreamento.</p><p>O link guarda o que está no mapa (bairro, período, furto ou roubo). O caminho entre dois lugares nunca vai para o link.</p><p>Se você escolher o tema claro ou escuro, essa escolha fica salva no seu navegador.</p>',
+    '<p>Não pedimos nome, e-mail nem endereço. Não há conta, cookies nem rastreamento.</p><p>O link guarda o que está no mapa (bairro, período e tipo de crime). O caminho entre dois lugares nunca vai para o link.</p><p>Se você escolher o tema claro ou escuro, essa escolha fica salva no seu navegador.</p>',
   ],
   termos: [
     'Termos de uso',
@@ -1232,6 +1373,7 @@ marcarTema()
         '</span></div>',
     )
   })
+  fotoOnde()
 })()
 
 // Dica própria dos gráficos, no estilo da dica do mapa: o title (ou o <title> do SVG) vira o conteúdo

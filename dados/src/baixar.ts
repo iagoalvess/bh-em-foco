@@ -81,3 +81,8 @@ for (const [id, nome] of furtos) {
   console.log('furtos:', nome)
   await baixar(doDrive(id), join(BRUTOS, `furtos-${ano}.csv`))
 }
+
+const hom = arquivos.find(([, n]) => /^V[ií]timas de Homic[ií]dio Consumado/i.test(n))
+if (!hom) throw new Error('Não achei "Vítimas de Homicídio Consumado" na pasta da Sejusp.')
+console.log('homicídios:', hom[1])
+await baixar(doDrive(hom[0]), join(BRUTOS, 'homicidios.csv'))
