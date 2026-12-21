@@ -7,8 +7,8 @@ Onde, quando e o quê: furtos e roubos registrados em cada regional e bairro de 
 - **Mapa:** "Onde há mais" (total ou por km², escolhido na legenda) e "Hora do dia" (o período do dia com mais registros em cada lugar). Regionais primeiro; bairros ao clicar numa regional ou em "Todos os bairros".
 - **Ficha:** da cidade, da regional (com o ranking dos bairros) ou do bairro (registros, intervalo médio entre registros, por km², a mudança em uma frase, período do dia, anos e onde aconteceu).
 - **No seu caminho:** a pessoa escolhe o bairro de saída, o de chegada e, se quiser, um no meio; a página mostra os bairros cruzados pela linha entre eles e os registros **na rua** em cada um. A linha é aproximada (as fontes não têm rua nem coordenada), não é uma rota nem uma nota de risco. Tudo é calculado no navegador; os bairros escolhidos não são salvos, enviados nem postos no link.
-- **Abaixo do painel:** onde mais caiu e onde mais subiu; "este mês foi normal?" (tendência, época do ano e o que esperar no próximo mês); a hora e o dia da semana; a série ano a ano; o tipo de lugar e o alvo.
-- O endereço guarda o estado da tela (`#f~t~12m~0~PA~Savassi`), então o link compartilhado abre igual.
+- **Abaixo do painel:** onde mais caiu e onde mais subiu; "o último mês fugiu do padrão?" (tendência, época do ano e o que esperar no próximo mês); a hora e o dia da semana; a série ano a ano; onde acontece (de cada 100 registros) e quem foi roubado.
+- O endereço guarda o estado da tela (`#t=r&p=2025&b=Savassi`), então o link compartilhado abre igual.
 
 ## A estatística, por trás
 
@@ -21,12 +21,12 @@ A tela só mostra conclusões ("caiu 28%", "manteve", "dentro do normal"). O que
 
 ```
 dados/   gerador do JSON a partir dos CSVs das fontes (TypeScript, Node)
-site/    a página (Vite, React, TypeScript, Tailwind)
-  src/lib/       dados, consultas, estatística, escala de cores e estado no endereço
-  src/componentes/  cabeçalho e busca, mapa, legenda e período, fichas, resumo
-  src/secoes/    seções abaixo do painel
-  public/        dados/bh.json, fonte e imagens da garça
-marca/   fonte e a garça da Pampulha (versões sérias)
+site/    a página (Vite, JavaScript sem framework)
+  index.html     a marcação do painel
+  src/painel.js  mapa, fichas, gráficos e estado no endereço
+  src/lib/       estatística e bairros no caminho (TypeScript, com testes)
+  public/        dados/bh.json, fontes e fotos dos capítulos
+marca/   ícone (o mesmo dos projetos de BH) e versões antigas da garça
 privado/ protótipos e decisões de design (fora do git)
 ```
 
@@ -67,8 +67,9 @@ O `bh.json` que está no repositório foi gerado com as bases atualizadas até o
 
 - **Código:** [MIT](LICENSE).
 - **Dados:** Secretaria de Estado de Justiça e Segurança Pública de Minas Gerais (Sejusp-MG) e Prefeitura de Belo Horizonte, portais de dados abertos. Registro não é o mesmo que crime ocorrido: muito furto não chega à polícia.
-- **Fonte:** Plus Jakarta Sans, SIL Open Font License 1.1 (em [`marca/fontes/`](marca/fontes)).
-- **Garça da Pampulha:** feita para este projeto, em [`marca/garca/`](marca/garca).
+- **Fontes:** Inter e Source Serif 4, SIL Open Font License 1.1 (licenças em [`site/public/fontes/`](site/public/fontes)).
+- **Fotos:** Pedro Vilela / Ministério do Turismo (domínio público); [foto do MOVE](https://commons.wikimedia.org/wiki/File:Move_Articulado_BHTRANS.jpg) por Felipe Fernandes Ladislau ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br)).
+- **Ícone:** feito para os projetos de BH, em [`marca/`](marca).
 
 ## Aviso
 

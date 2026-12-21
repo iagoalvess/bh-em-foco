@@ -32,6 +32,13 @@
       "rules": {
         "no-console": "off"
       }
+    },
+    {
+      "files": ["site/src/painel.js"],
+      "rules": {
+        "unicorn/prefer-add-event-listener": "off",
+        "no-shadow": "off"
+      }
     }
   ],
   "ignorePatterns": ["**/node_modules", "**/.output", "**/.wxt", "**/dist", "**/coverage", "marca"]

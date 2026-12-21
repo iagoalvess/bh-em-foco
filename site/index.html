@@ -8,16 +8,25 @@
       name="description"
       content="Onde, quando e o quê: furtos e roubos registrados em cada regional e bairro de Belo Horizonte, com o que mudou de verdade em 12 meses. Dados abertos da Sejusp-MG e da PBH."
     />
-    <meta name="theme-color" content="#efebe2" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/img/garca-icone-32.png" />
-    <link rel="apple-touch-icon" href="/img/garca-icone.png" />
-    <link
-      rel="preload"
-      href="/fontes/plus-jakarta-sans-latin-wght-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <script>
+      ;(function () {
+        var m = matchMedia('(prefers-color-scheme: light)')
+        function aplicar() {
+          var t = null
+          try {
+            t = localStorage.getItem('tema-bhf')
+          } catch (e) {}
+          document.documentElement.dataset.tema =
+            t === 'claro' || t === 'escuro' ? t : m.matches ? 'claro' : 'escuro'
+        }
+        aplicar()
+        m.addEventListener('change', aplicar)
+      })()
+    </script>
+    <meta name="theme-color" content="#080808" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fontes/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fontes/serifa.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/dados/bh.json" as="fetch" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
@@ -41,7 +50,383 @@
     <meta name="twitter:image" content="https://bh-em-foco.pages.dev/og.png" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <p class="notice" id="notice">Projeto independente, com dados públicos da polícia e da Prefeitura</p>
+
+    <div class="frame" id="topo">
+      <header class="topo">
+        <a class="brand" href="#" aria-label="BH em Foco · início"
+          ><svg class="marca" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+            <g transform="translate(0 -3)">
+              <path d="M2 56Q27 16 59 29Q68 32 73 41L99 51 69 51Q28 48 24 74Q13 62 30 44Q14 48 2 56Z" />
+              <circle class="olho" cx="56" cy="39" r="6" />
+              <circle cx="57" cy="39" r="3.12" />
+              <path
+                transform="translate(26.7 28) scale(.66)"
+                d="M11 81Q31 15 55 59Q67 42 76 65Q85 53 90 81Z"
+              />
+            </g></svg
+          >BH em Foco</a
+        >
+        <div class="seg" id="seg-tipo" data-v="0" role="group" aria-label="O que mostrar">
+          <i></i>
+          <button type="button" data-tipo="f" title="Sem violência: a pessoa não vê ou não é ameaçada">
+            Furtos
+          </button>
+          <button type="button" data-tipo="r" title="Com ameaça ou violência">Roubos</button>
+        </div>
+        <div class="busca" data-busca="painel">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-4-4" />
+          </svg>
+          <input
+            type="text"
+            role="combobox"
+            aria-label="Buscar bairro"
+            aria-expanded="false"
+            autocomplete="off"
+            placeholder="Buscar bairro"
+          />
+          <div class="matches" role="listbox"></div>
+        </div>
+        <button type="button" class="blue menu-btn" id="abrir-menu">Menu</button>
+      </header>
+
+      <div class="painel">
+        <section class="col" aria-label="Panorama">
+          <div class="resumo">
+            <p class="passo" id="janela"></p>
+            <p class="numero" id="numero"></p>
+            <p class="numero-sub" id="numero-sub"></p>
+            <p><span class="veredito" id="veredito"></span></p>
+          </div>
+          <div class="ranking-tit">
+            <h2>Regionais</h2>
+            <small id="rank-unid"></small>
+          </div>
+          <ul class="ranking" id="ranking" aria-label="Regionais em ordem decrescente"></ul>
+        </section>
+
+        <main class="col" aria-label="Mapa">
+          <div class="barra-mapa">
+            <nav class="trilha" id="trilha" aria-label="Onde você está"></nav>
+            <div class="seg peq" id="seg-met" data-v="0" role="group" aria-label="O mapa mostra">
+              <i></i>
+              <button type="button" data-met="mais">Onde há mais</button>
+              <button type="button" data-met="hora">Hora do dia</button>
+            </div>
+          </div>
+          <div class="mapa-caixa">
+            <div class="dica-mapa" id="dica-mapa" role="tooltip" hidden></div>
+            <svg
+              class="map"
+              id="mapa"
+              viewBox="0 0 1000 1444"
+              preserveAspectRatio="xMidYMid meet"
+              role="img"
+              aria-label="Mapa de Belo Horizonte"
+            ></svg>
+            <div class="mapa-cantos">
+              <div class="chips" id="chips-hora"></div>
+              <div class="zoom">
+                <button type="button" data-z="1.4" aria-label="Aproximar">+</button
+                ><button type="button" data-z="0.7" aria-label="Afastar">−</button>
+              </div>
+            </div>
+            <div class="legenda" id="legenda"></div>
+            <div class="todos" id="todos" role="group" aria-label="O mapa mostra">
+              <button type="button" data-todos="0">Regionais</button
+              ><button type="button" data-todos="1">Bairros</button>
+            </div>
+          </div>
+        </main>
+
+        <aside class="ficha" id="ficha" aria-live="polite" aria-label="Ficha"></aside>
+      </div>
+      <nav class="periodo" id="periodo" aria-label="Período"></nav>
+    </div>
+
+    <div class="secoes">
+      <section class="secao" id="caminho">
+        <header>
+          <p class="passo">No seu caminho</p>
+          <h2>O que há entre dois lugares</h2>
+          <p class="txt">
+            Escolha de onde sai e aonde vai, como de casa ao trabalho. Mostramos os bairros no meio e os
+            registros de cada um, nos últimos 12 meses.
+          </p>
+          <div class="nota">
+            <p><b>Não é uma nota de risco.</b> Onde passa mais gente há mais registros.</p>
+            <p><b>O caminho é aproximado:</b> uma linha entre os bairros, não a rota pelas ruas.</p>
+            <p>Nada do que você escolhe aqui é salvo, enviado ou vai para o link.</p>
+          </div>
+        </header>
+        <div>
+          <div class="bloco">
+            <div class="campos">
+              <div>
+                <p class="rotulo">Saindo de</p>
+                <div class="busca campo" data-busca="de">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-4-4" /></svg
+                  ><input
+                    type="text"
+                    role="combobox"
+                    aria-label="Saindo de: bairro"
+                    aria-expanded="false"
+                    autocomplete="off"
+                    placeholder="Bairro de saída"
+                  />
+                  <div class="matches" role="listbox"></div>
+                </div>
+              </div>
+              <div>
+                <p class="rotulo">Passando por</p>
+                <div class="busca campo" data-busca="por">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-4-4" /></svg
+                  ><input
+                    type="text"
+                    role="combobox"
+                    aria-label="Passando por: bairro"
+                    aria-expanded="false"
+                    autocomplete="off"
+                    placeholder="Opcional"
+                  />
+                  <div class="matches" role="listbox"></div>
+                </div>
+              </div>
+              <div>
+                <p class="rotulo">Chegando em</p>
+                <div class="busca campo" data-busca="ate">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-4-4" /></svg
+                  ><input
+                    type="text"
+                    role="combobox"
+                    aria-label="Chegando em: bairro"
+                    aria-expanded="false"
+                    autocomplete="off"
+                    placeholder="Bairro de chegada"
+                  />
+                  <div class="matches" role="listbox"></div>
+                </div>
+              </div>
+              <button type="button" id="inverter" class="icone-btn" title="Inverter saída e chegada">
+                ⇅ Inverter
+              </button>
+            </div>
+            <div id="caminho-res"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="secao" id="ritmo">
+        <header>
+          <p class="passo">Toda a cidade · mês a mês</p>
+          <h2>O último mês fugiu do padrão?</h2>
+          <p class="txt">
+            Comparamos cada mês com o que era de esperar para ele, pela tendência dos últimos anos e pela
+            época do ano.
+          </p>
+          <div class="nota">
+            <p>
+              <b>Como comparamos:</b> a faixa colorida mostra até onde o mês costuma variar, levando em conta
+              a tendência e a época do ano. Um ponto fora da faixa é um mês acima ou abaixo do esperado.
+            </p>
+          </div>
+        </header>
+        <div class="bloco ritmo">
+          <p class="manchete" id="ritmo-manchete"></p>
+          <div id="ritmo-graf"></div>
+          <span class="fonte" id="ritmo-fonte"></span>
+        </div>
+      </section>
+
+      <section class="secao" id="mudou">
+        <header>
+          <p class="passo">Bairros com 20 registros ou mais</p>
+          <h2>Onde mais caiu e onde mais subiu</h2>
+          <p class="txt">
+            Comparamos os últimos 12 meses com os 12 anteriores. Só aparecem mudanças grandes o bastante para
+            não ser coincidência.
+          </p>
+          <div class="nota">
+            <p>
+              <b>Por que alguns bairros não aparecem:</b> com poucos registros, passar de 4 para 8 é o dobro,
+              mas pode ser só coincidência. Por isso só entram bairros com 20 registros ou mais.
+            </p>
+          </div>
+        </header>
+        <div class="duas" id="mudou-listas"></div>
+      </section>
+
+      <section class="secao" id="quando">
+        <header>
+          <p class="passo">Toda a cidade · últimos 12 meses</p>
+          <h2>A hora e o dia da semana</h2>
+          <p class="txt" id="quando-txt"></p>
+        </header>
+        <div class="duas">
+          <div class="bloco">
+            <h3>Hora do dia</h3>
+            <div id="horas"></div>
+            <span class="fonte"
+              >A hora é a que a vítima informou. Muito furto só é percebido depois, então ela é
+              aproximada.</span
+            >
+          </div>
+          <div class="bloco">
+            <h3>Dia da semana</h3>
+            <div id="dias"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="secao" id="anos">
+        <header>
+          <p class="passo">Toda a cidade · por ano</p>
+          <h2 id="anos-tit">Ano a ano</h2>
+          <p class="txt" id="anos-txt"></p>
+        </header>
+        <div class="bloco">
+          <div id="anos-graf"></div>
+          <span class="fonte"
+            >Clique num ano para ver o mapa daquele ano. A coluna listrada é o ano em andamento.</span
+          >
+        </div>
+      </section>
+
+      <section class="secao" id="onde">
+        <header>
+          <p class="passo">Toda a cidade · últimos 12 meses</p>
+          <h2>Onde acontece e quem é roubado</h2>
+          <p class="txt" id="onde-txt"></p>
+          <div class="nota">
+            <p>
+              <b>Atenção:</b> o tipo de lugar é o que foi anotado no boletim de ocorrência. "Na rua" pode
+              incluir carro estacionado.
+            </p>
+          </div>
+        </header>
+        <div class="bloco">
+          <div class="cab-onde">
+            <h3 id="onde-tit">Onde aconteceu</h3>
+            <div class="seg peq" id="seg-onde" data-v="0" role="group" aria-label="O gráfico mostra">
+              <i></i><button type="button" data-ver="0" aria-pressed="true">Onde aconteceu</button
+              ><button type="button" data-ver="1" aria-pressed="false">Quem foi roubado</button>
+            </div>
+          </div>
+          <div id="onde-graf"></div>
+        </div>
+      </section>
+
+      <section class="secao" id="dados">
+        <header>
+          <p class="passo">Fontes</p>
+          <h2>De onde vêm os dados</h2>
+          <p class="txt">Só dados públicos, com data. Cada fonte com o período que cobre.</p>
+        </header>
+        <div>
+          <p class="st-resumo st-ok"><span class="st-icone">✓</span><span id="st-resumo"></span></p>
+          <ul class="st-lista" id="st-lista"></ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="faixa" id="faixa">
+      <div>
+        <h2>Contamos registros, não todos os crimes.</h2>
+        <p>
+          Muito furto nunca chega à polícia. E onde passa mais gente, aparecem mais registros. Por isso dá
+          para ver o mapa por km² e comparar cada lugar com ele mesmo.
+        </p>
+        <button type="button" data-texto="ler">Como ler o painel</button>
+      </div>
+      <div class="attr">
+        <button type="button" class="info" aria-label="Crédito da foto">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 11v6M12 7.5v.5" />
+          </svg></button
+        ><span>Praça da Estação. Foto: Pedro Vilela / Ministério do Turismo, domínio público.</span>
+      </div>
+    </section>
+
+    <footer class="rodape">
+      <div class="rodape-linha">
+        <div class="rodape-selo">
+          <span class="selo"
+            ><svg class="marca" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+              <g transform="translate(0 -3)">
+                <path d="M2 56Q27 16 59 29Q68 32 73 41L99 51 69 51Q28 48 24 74Q13 62 30 44Q14 48 2 56Z" />
+                <circle class="olho" cx="56" cy="39" r="6" />
+                <circle cx="57" cy="39" r="3.12" />
+                <path
+                  transform="translate(26.7 28) scale(.66)"
+                  d="M11 81Q31 15 55 59Q67 42 76 65Q85 53 90 81Z"
+                />
+              </g></svg></span
+          ><span>Projeto independente, com dados públicos</span>
+        </div>
+        <nav class="rodape-links" aria-label="Rodapé">
+          <button type="button" data-texto="privacidade">Privacidade</button>
+          <button type="button" data-texto="termos">Termos de uso</button>
+          <button type="button" data-ir="dados">Dados</button>
+        </nav>
+        <div class="rodape-feito">Feito em Belo Horizonte</div>
+      </div>
+    </footer>
+
+    <dialog class="menu" id="menu" aria-label="Menu">
+      <div class="menu-topo">
+        <div class="tema" role="group" aria-label="Tema">
+          <button type="button" data-tema="auto" aria-label="Tema automático">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M3 5h18v11H3zM8 20h8M12 16v4" />
+            </svg>
+          </button>
+          <button type="button" data-tema="claro" aria-label="Tema claro">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+              />
+            </svg>
+          </button>
+          <button type="button" data-tema="escuro" aria-label="Tema escuro">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+            </svg>
+          </button>
+        </div>
+        <button type="button" class="menu-x" aria-label="Fechar menu" id="fechar-menu">✕</button>
+      </div>
+      <div id="menu-corpo"></div>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>
