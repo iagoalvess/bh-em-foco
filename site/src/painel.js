@@ -207,7 +207,7 @@ const FOTOS = {
 }
 const fotoDe = (s) => FOTOS[s] ?? FOTOS.BH
 const urlFoto = (f) => `${FOTO}${f}.webp`
-$('#faixa').style.backgroundImage = `url(${urlFoto('estacao')})`
+$('#faixa').style.setProperty('--foto', `url(${urlFoto('estacao')})`)
 
 /* ---------- Busca reaproveitada (painel e caminho) ---------- */
 function ligarBusca(raiz, aoEscolher) {
@@ -821,7 +821,7 @@ function desenharFicha() {
   if (extra) blocos.push(extra)
 
   const fotoDaCidade = (foto === FOTOS.BH && nome !== 'Belo Horizonte') || !!b
-  $('#ficha').innerHTML = `<div class="ficha-foto" style="background-image:url(${urlFoto(foto[0])})">
+  $('#ficha').innerHTML = `<div class="ficha-foto" style="--foto:url(${urlFoto(foto[0])})"><i></i>
       <div><p class="passo">${passo}</p><h2 class="${nome.length > 19 ? 'longo' : ''}">${nome}</h2></div>
       <div class="attr"><button type="button" class="info" aria-label="Crédito da foto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><path d="M12 11v6M12 7.5v.5" /></svg></button><span>${foto[1]}. Foto: Pedro Vilela / Ministério do Turismo, domínio público.${fotoDaCidade ? ' Imagem de referência da cidade.' : ''}</span></div>
     </div>
@@ -845,7 +845,7 @@ function desenharFicha() {
 // Bairro com homicídios: só o total de 3 anos, sem comparação nem ranking (os números são pequenos demais)
 function desenharFichaHomicidioBairro(b) {
   const foto = fotoDe(b.reg)
-  $('#ficha').innerHTML = `<div class="ficha-foto" style="background-image:url(${urlFoto(foto[0])})">
+  $('#ficha').innerHTML = `<div class="ficha-foto" style="--foto:url(${urlFoto(foto[0])})"><i></i>
       <div><p class="passo">Bairro · Regional ${REG[b.reg]}</p><h2 class="${b.nome.length > 19 ? 'longo' : ''}">${b.nome}</h2></div>
     </div>
     <div class="ficha-corpo">

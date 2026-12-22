@@ -725,26 +725,34 @@ h3 {
   flex-direction: column;
   min-height: 0;
 }
+/* A máscara junta a foto e o escurecido antes de arredondar: um a um, a foto clara vaza num fio na borda. */
 .ficha-foto {
   --foco: #fff;
   position: relative;
   flex: none;
   height: 140px;
   border-radius: 28px;
-  overflow: hidden;
   color: #fff;
-  background: #111 center / cover;
   display: flex;
   align-items: flex-end;
   padding: 16px 20px;
 }
-.ficha-foto::before {
+/* A máscara fica só na foto, para não cortar o balão do ⓘ, que passa da borda. */
+.ficha-foto i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  mask: linear-gradient(#000 0 0);
+}
+.ficha-foto i::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #0000 20%, #000c);
+  background:
+    linear-gradient(180deg, #0000 20%, #000c),
+    #111 var(--foto) center / cover;
 }
-.ficha-foto > div:first-child {
+.ficha-foto > div:first-of-type {
   position: relative;
   min-width: 0;
 }
@@ -1296,18 +1304,19 @@ h3 {
   max-width: var(--largura);
   margin: 140px auto 0;
   border-radius: 48px;
-  overflow: hidden;
+  mask: linear-gradient(#000 0 0);
   color: #fff;
   min-height: 440px;
   display: flex;
   align-items: flex-end;
-  background: #111 center / cover;
 }
 .faixa::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #0004, #000d 75%);
+  background:
+    linear-gradient(180deg, #0004, #000d 75%),
+    #111 var(--foto) center / cover;
 }
 .faixa > div:first-child {
   position: relative;
@@ -1801,12 +1810,6 @@ dialog.menu {
 .ficha:has([data-nav]) .ficha-foto {
   height: 122px;
 }
-.ficha-foto {
-  overflow: visible;
-}
-.ficha-foto:before {
-  border-radius: inherit;
-}
 .attr span {
   z-index: 5;
 }
@@ -2035,9 +2038,8 @@ dialog.menu {
 .capitulo {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  mask: linear-gradient(#000 0 0);
   color: #fff;
-  background: #111 var(--foto) center/cover;
   border-radius: 36px;
   --texto: #fff;
   --texto-2: #e8e8e8;
@@ -2050,7 +2052,10 @@ dialog.menu {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, #000c, #0005 70%, #0002), linear-gradient(0deg, #000a, transparent 65%);
+  background:
+    linear-gradient(90deg, #000c, #0005 70%, #0002),
+    linear-gradient(0deg, #000a, transparent 65%),
+    #111 var(--foto) center / cover;
 }
 .capitulo .passo {
   color: #e0e0e0;
