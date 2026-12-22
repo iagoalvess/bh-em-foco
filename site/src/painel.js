@@ -1271,7 +1271,7 @@ function menuCorpo(t) {
   $('#menu-corpo').innerHTML = t
     ? `<div class="menu-texto"><h2>${TEXTOS[t][0]}</h2>${TEXTOS[t][1]}<p><button type="button" id="menu-voltar">‹ Voltar</button></p></div>`
     : `<nav class="menu-links"><button type="button" data-ir="topo">Painel</button><button type="button" data-ir="caminho">No seu caminho</button><button type="button" data-ir="ritmo">O último mês</button><button type="button" data-ir="mudou">Onde mudou</button><button type="button" data-ir="quando">Hora e dia</button><button type="button" data-ir="dados">De onde vêm os dados</button><button type="button" data-t="ler">Como ler</button></nav>
-       <div class="menu-pe"><button type="button" data-t="privacidade">Privacidade</button><button type="button" data-t="termos">Termos de uso</button></div>`
+       <div class="menu-pe"><button type="button" data-t="privacidade">Privacidade</button><button type="button" data-t="termos">Termos de uso</button><a href="https://vida-em-bh.pages.dev/">Outros projetos de BH</a></div>`
 }
 function abrirMenu(t = null) {
   menuCorpo(t)

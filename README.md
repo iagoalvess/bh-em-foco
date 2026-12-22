@@ -49,6 +49,8 @@ npm run build      # site/dist
 npm run deploy     # build e publicação no Cloudflare Pages (bh-em-foco.pages.dev)
 ```
 
+Cada push na `main` confere tudo e publica sozinho (`.github/workflows/publicar.yml`), desde que o repositório tenha os segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
+
 ## Dados
 
 `npm run baixar` busca as fontes e `npm run gerar` lê os CSVs (separados por `;`) em `dados/brutos/`, que fica fora do git:

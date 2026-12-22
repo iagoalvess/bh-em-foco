@@ -8,21 +8,7 @@
       name="description"
       content="Onde, quando e o quê: furtos, roubos e homicídios registrados em cada regional e bairro de Belo Horizonte, com o que mudou de verdade em 12 meses. Dados abertos da Sejusp-MG e da PBH."
     />
-    <script>
-      ;(function () {
-        var m = matchMedia('(prefers-color-scheme: light)')
-        function aplicar() {
-          var t = null
-          try {
-            t = localStorage.getItem('tema-bhf')
-          } catch (e) {}
-          document.documentElement.dataset.tema =
-            t === 'claro' || t === 'escuro' ? t : m.matches ? 'claro' : 'escuro'
-        }
-        aplicar()
-        m.addEventListener('change', aplicar)
-      })()
-    </script>
+    <script src="/tema.js"></script>
     <meta name="theme-color" content="#080808" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -381,7 +367,20 @@
           <button type="button" data-texto="termos">Termos de uso</button>
           <button type="button" data-ir="dados">Dados</button>
         </nav>
-        <div class="rodape-feito">Feito em Belo Horizonte</div>
+        <a class="rodape-feito" href="https://vida-em-bh.pages.dev/">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M1 16Q6 0 12 16Q17 4 23 16M1 20Q6 4 12 20Q17 8 23 20" />
+          </svg>
+          Parte do Vida em BH
+        </a>
       </div>
     </footer>
 
