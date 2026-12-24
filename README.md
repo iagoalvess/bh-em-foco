@@ -1,4 +1,4 @@
-# BH em Foco
+# Segurança em BH
 
 Onde, quando e o quê: furtos, roubos e homicídios registrados em cada regional e bairro de Belo Horizonte. O mapa abre pelas regionais, desce aos bairros com um clique e mostra, em palavras simples, o que caiu, o que subiu e o que se manteve nos últimos 12 meses. Não tem servidor nem cadastro: é uma página estática que lê um JSON gerado a partir dos dados abertos da Sejusp-MG e da Prefeitura.
 

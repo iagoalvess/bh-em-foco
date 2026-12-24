@@ -1,4 +1,4 @@
-// Painel do BH em Foco, sem framework: cada parte é redesenhada inteira a cada mudança de estado.
+// Painel do Segurança em BH, sem framework: cada parte é redesenhada inteira a cada mudança de estado.
 // Por isso os eventos usam elemento.onclick = ... (o novo substitui o anterior; addEventListener acumularia).
 import { bairrosNoCaminho as noCaminho } from './lib/caminho.ts'
 import { faixa as faixaProvavel, modelo, sinal } from './lib/estatistica.ts'
@@ -1319,7 +1319,7 @@ $$('.tema button').forEach(
 )
 marcarTema()
 
-// Capítulos com foto e navegação fixa (do hub fotográfico). Fotos e créditos do Morar onde, uai?.
+// Capítulos com foto e navegação fixa (do hub fotográfico). Fotos e créditos do Morar em BH.
 ;(function () {
   const F = '/fotos/'
   const CAPS = [

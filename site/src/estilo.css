@@ -11,7 +11,7 @@
   src: url('/fontes/serifa.woff2') format('woff2');
 }
 
-/* Base do Morar onde, uai?: preto e branco, serifa nos títulos, Inter no texto, cantos grandes. A cor vem das fotos. */
+/* Base do Morar em BH: preto e branco, serifa nos títulos, Inter no texto, cantos grandes. A cor vem das fotos. */
 :root {
   color-scheme: dark;
   --sans: Inter, Arial, sans-serif;
@@ -1663,6 +1663,13 @@ dialog.menu::backdrop {
 }
 .brand {
   font-size: 34px;
+  white-space: nowrap;
+}
+/* Abaixo disto, a busca e as abas não deixam espaço para o nome em 34 px. */
+@media (min-width: 1181px) and (max-width: 1400px) {
+  .brand {
+    font-size: 28px;
+  }
 }
 .seg,
 dialog.menu {
@@ -2578,5 +2585,12 @@ dialog.menu {
   }
   .notice-curto {
     display: inline;
+  }
+}
+
+/* Celular bem estreito: nome e menu na mesma linha */
+@media (max-width: 359px) {
+  .brand {
+    font-size: 21px;
   }
 }
