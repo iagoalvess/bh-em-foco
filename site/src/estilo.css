@@ -1321,9 +1321,10 @@ h3 {
 .faixa > div:first-child {
   position: relative;
   padding: 56px;
-  max-width: 760px;
+  width: 100%;
 }
 .faixa h2 {
+  max-width: 648px;
   font-size: clamp(40px, 5vw, 72px);
   line-height: 1;
 }
@@ -1340,6 +1341,26 @@ h3 {
 }
 .faixa button:hover {
   background: #ffffff38;
+}
+.faixa dl:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px 28px;
+  margin: 32px 0 0;
+  padding-top: 28px;
+  border-top: 1px solid #fff4;
+  outline: 0;
+}
+.faixa dt {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.faixa dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: #ddd;
 }
 .faixa .attr {
   top: auto;

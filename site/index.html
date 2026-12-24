@@ -334,7 +334,25 @@
           Muito furto nunca chega à polícia. E onde passa mais gente, aparecem mais registros. Por isso dá
           para ver o mapa por km² e comparar cada lugar com ele mesmo.
         </p>
-        <button type="button" data-texto="ler">Como ler o painel</button>
+        <button type="button" id="abrir-ler">Como ler o painel</button>
+        <dl id="ler" tabindex="-1" hidden>
+          <div>
+            <dt>Registro</dt>
+            <dd>Cada boletim de ocorrência feito na polícia.</dd>
+          </div>
+          <div>
+            <dt>Por km²</dt>
+            <dd>Registros divididos pela área. Serve para comparar lugares de tamanhos diferentes.</dd>
+          </div>
+          <div>
+            <dt>Caiu, subiu ou manteve</dt>
+            <dd>Só dizemos que caiu ou subiu quando a mudança é grande. Se variou pouco, manteve.</dd>
+          </div>
+          <div>
+            <dt>Furto e roubo</dt>
+            <dd>Furto é sem violência. Roubo é com ameaça ou violência.</dd>
+          </div>
+        </dl>
       </div>
       <div class="attr">
         <button type="button" class="info" aria-label="Crédito da foto">
