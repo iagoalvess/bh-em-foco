@@ -1292,10 +1292,9 @@ menu.onclick = (e) => {
   }
 }
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-texto], .rodape [data-ir]')
+  const b = e.target.closest('[data-texto]')
   if (!b) return
-  if (b.dataset.texto) abrirMenu(b.dataset.texto)
-  else $('#' + b.dataset.ir).scrollIntoView({ behavior: 'smooth' })
+  abrirMenu(b.dataset.texto)
 })
 const marcarTema = () => {
   let t = 'auto'
