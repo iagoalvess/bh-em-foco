@@ -43,8 +43,8 @@
   --c3: #a6a6a6;
   --c4: #ececec;
   --vazio: #181818;
-  --ok: #4ade80;
-  --ok-fundo: #12251a;
+  --ok: var(--texto);
+  --ok-fundo: var(--superficie-2);
   --alerta: #fbbf24;
   --alerta-fundo: #2a2010;
 }
@@ -75,8 +75,8 @@
   --c3: #4d4d4d;
   --c4: #161616;
   --vazio: #ececec;
-  --ok: #166534;
-  --ok-fundo: #e3f3e8;
+  --ok: var(--texto);
+  --ok-fundo: var(--superficie-2);
   --alerta: #a14a07;
   --alerta-fundo: #fbefdc;
 }
@@ -1626,26 +1626,26 @@ dialog.menu::backdrop {
 }
 
 :root[data-tema='claro'] {
-  --dados: #0f7a68;
-  --sel: #8a3f86;
-  --queda: #0f7a68;
+  --dados: #2b6aa3;
+  --sel: #a14a07;
+  --queda: var(--texto-2);
   --alta: #b4531e;
-  --c0: #d3eee5;
-  --c1: #93d6c1;
-  --c2: #4fb49c;
-  --c3: #1d8272;
-  --c4: #0b4d45;
+  --c0: #d6e6f5;
+  --c1: #9cc4e6;
+  --c2: #5b98cc;
+  --c3: #2b6aa3;
+  --c4: #123f6b;
 }
 :root[data-tema='escuro'] {
-  --dados: #5fd3b7;
-  --sel: #f0a8ee;
-  --queda: #6fe0c6;
+  --dados: #7db8ee;
+  --sel: #ffd27a;
+  --queda: var(--texto-2);
   --alta: #ffad75;
-  --c0: #17332e;
-  --c1: #1e5a50;
-  --c2: #2a8a77;
-  --c3: #5fc9ad;
-  --c4: #b9f2df;
+  --c0: #16263a;
+  --c1: #1f456e;
+  --c2: #2f6da8;
+  --c3: #6aa6dc;
+  --c4: #c3e0fa;
 }
 
 .notice {
@@ -1713,12 +1713,13 @@ dialog.menu {
 .ranking-tit {
   margin: 18px 0 8px;
 }
-.ranking .tr i,
+.ranking li:first-child .tr i,
 .barras li.top .tr i,
 .colunas .top i,
 .colunas button[aria-pressed='true'] i {
   background: var(--dados);
 }
+.ranking .tr i,
 .barras .tr i,
 .colunas i {
   background: color-mix(in srgb, var(--dados) 62%, var(--caixa));
@@ -1752,7 +1753,7 @@ dialog.menu {
 }
 .rotulo,
 .secao .passo {
-  color: var(--dados);
+  color: var(--texto-3);
 }
 .nota-col {
   padding-top: 10px;
@@ -1776,7 +1777,7 @@ dialog.menu {
   fill: var(--sel);
 }
 .ritmo .faixa-n {
-  fill: color-mix(in srgb, var(--dados) 20%, transparent);
+  fill: color-mix(in srgb, var(--texto) 10%, transparent);
 }
 .legenda {
   bottom: 8px;
@@ -2198,7 +2199,7 @@ dialog.menu {
 }
 .frase-partes b {
   font-weight: 400;
-  color: var(--dados);
+  color: var(--texto);
 }
 .sub100 {
   margin: -10px 0 18px;
@@ -2411,7 +2412,7 @@ dialog.menu {
 }
 .dica-mapa .dm-num b {
   font: 400 22px var(--serif);
-  color: var(--dados);
+  color: var(--texto);
   letter-spacing: -0.03em;
 }
 .dica-mapa .dm-km {
