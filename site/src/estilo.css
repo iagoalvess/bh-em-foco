@@ -1486,7 +1486,7 @@ dialog.menu::backdrop {
 }
 
 .rodape {
-  padding: 96px 80px 48px;
+  padding: 64px 80px 40px;
 }
 .rodape-linha {
   display: grid;
@@ -1507,13 +1507,17 @@ dialog.menu::backdrop {
   flex-wrap: wrap;
   justify-content: center;
 }
-.rodape-links button {
+.rodape-links :is(a, button) {
+  display: inline-flex;
+  align-items: center;
   min-height: 40px;
   padding: 8px 12px;
   border-radius: 8px;
   background: none;
+  color: var(--texto);
+  text-decoration: none;
 }
-.rodape-links button:hover {
+.rodape-links :is(a, button):hover {
   background: var(--botao);
 }
 .rodape-feito {
@@ -1630,11 +1634,12 @@ dialog.menu::backdrop {
     padding: 28px;
   }
   .rodape {
-    padding: 64px 20px 40px;
+    padding: 48px 20px 32px;
   }
   .rodape-linha {
     grid-template-columns: 1fr;
     justify-items: center;
+    gap: 28px;
     text-align: center;
   }
   .rodape-feito {
