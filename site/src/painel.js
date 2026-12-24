@@ -1296,6 +1296,12 @@ document.addEventListener('click', (e) => {
   if (!b) return
   abrirMenu(b.dataset.texto)
 })
+// O botão dá lugar às explicações; o foco vai junto, para quem usa teclado ou leitor de tela
+$('#abrir-ler').onclick = (e) => {
+  e.target.hidden = true
+  $('#ler').hidden = false
+  $('#ler').focus({ preventScroll: true })
+}
 const marcarTema = () => {
   let t = 'auto'
   try {
