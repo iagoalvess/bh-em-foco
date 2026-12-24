@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bh-em-foco.pages.dev/sitemap.xml
+Sitemap: https://seguranca.lab31.com.br/sitemap.xml
