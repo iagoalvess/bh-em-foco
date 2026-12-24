@@ -43,8 +43,8 @@
   --c3: #a6a6a6;
   --c4: #ececec;
   --vazio: #181818;
-  --ok: var(--texto);
-  --ok-fundo: var(--superficie-2);
+  --ok: #4ade80;
+  --ok-fundo: #12251a;
   --alerta: #fbbf24;
   --alerta-fundo: #2a2010;
 }
@@ -75,8 +75,8 @@
   --c3: #4d4d4d;
   --c4: #161616;
   --vazio: #ececec;
-  --ok: var(--texto);
-  --ok-fundo: var(--superficie-2);
+  --ok: #166534;
+  --ok-fundo: #e3f3e8;
   --alerta: #a14a07;
   --alerta-fundo: #fbefdc;
 }
@@ -1629,7 +1629,7 @@ dialog.menu::backdrop {
   --dados: #2b6aa3;
   --sel: #a14a07;
   --queda: var(--texto-2);
-  --alta: #b4531e;
+  --alta: #b42318;
   --c0: #d6e6f5;
   --c1: #9cc4e6;
   --c2: #5b98cc;
@@ -1640,7 +1640,7 @@ dialog.menu::backdrop {
   --dados: #7db8ee;
   --sel: #ffd27a;
   --queda: var(--texto-2);
-  --alta: #ffad75;
+  --alta: #ff8a80;
   --c0: #16263a;
   --c1: #1f456e;
   --c2: #2f6da8;
@@ -1725,9 +1725,12 @@ dialog.menu {
   background: color-mix(in srgb, var(--dados) 62%, var(--caixa));
 }
 .cai,
-.mudanca b.cai,
-.cartao.d-cai :is(.seta, .pct) {
+.mudanca b.cai {
   color: var(--queda);
+}
+/* Verde só onde faz par com o vermelho; nas outras quedas, texto neutro */
+.cartao.d-cai :is(.seta, .pct) {
+  color: var(--ok);
 }
 .sobe,
 .mudanca b.sobe,
