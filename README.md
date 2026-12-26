@@ -9,7 +9,7 @@ Onde, quando e o quê: furtos, roubos e homicídios registrados em cada regional
 - **No seu caminho:** a pessoa escolhe o bairro de saída, o de chegada e, se quiser, um no meio; a página mostra os bairros cruzados pela linha entre eles e os registros **na rua** em cada um. A linha é aproximada (as fontes não têm rua nem coordenada), não é uma rota nem uma nota de risco. Tudo é calculado no navegador; os bairros escolhidos não são salvos, enviados nem postos no link.
 - **Abaixo do painel:** onde mais caiu e onde mais subiu; "o último mês fugiu do padrão?" (tendência, época do ano e o que esperar no próximo mês); a hora e o dia da semana; a série ano a ano; onde acontece (de cada 100 registros) e quem foi roubado.
 - **Homicídios:** como são poucos por bairro, o painel fica na cidade e nas regionais (sem mapa nem ranking de bairros, sem "onde mudou" nem caminho). Ao buscar um bairro, mostra só o total de 3 anos. Hora, dia, meio e perfil das vítimas (sexo e faixa de idade) são totais da cidade em 3 anos; nada caso a caso.
-- O endereço guarda o estado da tela (`#t=r&p=2025&b=Savassi`), então o link compartilhado abre igual.
+- O endereço guarda o estado da tela (`#roubos&bairro=savassi&ano=2025`), então o link compartilhado abre igual.
 
 ## A estatística, por trás
 

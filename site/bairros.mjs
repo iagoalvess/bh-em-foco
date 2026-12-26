@@ -3,6 +3,7 @@
 // homicídio por bairro só no total de 3 anos, e bairro com menos de 20 registros no ano fica sem página.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { faixa, sinal } from './src/lib/estatistica.ts'
+import { slug } from './src/lib/link.ts'
 
 const SITE = 'https://seguranca.lab31.com.br'
 const MINIMO = 20
@@ -12,13 +13,6 @@ const vezes = (x) => x.toFixed(1).replace('.', ',')
 const soma = (xs) => xs.reduce((a, b) => a + b, 0)
 const plural = (n, um, varios) => `${fmt(n)} ${n === 1 ? um : varios}`
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-export const slug = (s) =>
-  s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
 
 const REGIONAL = {
   NT: 'Norte',
@@ -221,7 +215,7 @@ function gerar() {
         descricao(D, b),
         SITE + url,
         paginaDoBairro(D, b, todos),
-        '/#b=' + encodeURIComponent(b.nome),
+        '/#furtos&amp;bairro=' + slug(b.nome),
       ),
     )
   }

@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 // @ts-expect-error -- script de build, sem tipos
-import { comPagina, descricao, montar, mudanca, paginaDoBairro, registros, slug } from '../bairros.mjs'
+import { comPagina, descricao, montar, mudanca, paginaDoBairro, registros } from '../bairros.mjs'
+import { slug } from './lib/link.ts'
 
 type Bairro = { nome: string }
 const D = JSON.parse(readFileSync(new URL('../public/dados/bh.json', import.meta.url), 'utf8'))

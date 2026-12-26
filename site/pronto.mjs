@@ -57,6 +57,7 @@ Object.assign(globalThis, {
   location: { hash: '', pathname: '/' },
   history: { replaceState: nada },
   localStorage: { getItem: () => null },
+  addEventListener: nada,
 })
 await import('./src/painel.js')
 

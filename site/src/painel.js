@@ -2,6 +2,7 @@
 // Por isso os eventos usam elemento.onclick = ... (o novo substitui o anterior; addEventListener acumularia).
 import { bairrosNoCaminho as noCaminho } from './lib/caminho.ts'
 import { faixa as faixaProvavel, modelo, sinal } from './lib/estatistica.ts'
+import { escreverLink, lerLink } from './lib/link.ts'
 
 const D = window.DADOS
 const $ = (s, el = document) => el.querySelector(s)
@@ -76,34 +77,10 @@ const S = {
   pag: 0,
   zoom: 1,
 }
-;(function lerLink() {
-  const p = new URLSearchParams(location.hash.slice(1))
-  if (K[p.get('t')]) S.tipo = p.get('t')
-  if (p.get('p') && /^\d{4}$/.test(p.get('p'))) S.per = p.get('p')
-  if (p.get('m') === 'hora') S.met = 'hora'
-  if (p.get('h') && +p.get('h') >= 0 && +p.get('h') < 4) S.hora = +p.get('h')
-  if (p.get('u') === 'km') S.unid = 'km'
-  if (p.get('todos')) S.todos = true
-  const b = D.bairros.find((x) => x.nome === p.get('b'))
-  if (b) {
-    S.reg = b.reg
-    S.bairro = b.nome
-  } else if (REG[p.get('r')]) S.reg = p.get('r')
-})()
-function gravarLink() {
-  const p = new URLSearchParams()
-  if (S.tipo !== 'f') p.set('t', S.tipo)
-  if (S.per !== '12m') p.set('p', S.per)
-  if (S.met === 'hora') {
-    p.set('m', 'hora')
-    p.set('h', S.hora)
-  }
-  if (S.unid === 'km') p.set('u', 'km')
-  if (S.todos) p.set('todos', '1')
-  if (S.bairro) p.set('b', S.bairro)
-  else if (S.reg) p.set('r', S.reg)
-  history.replaceState(null, '', p.toString() ? '#' + p : location.pathname)
-}
+Object.assign(S, lerLink(location.hash, D))
+// Outro link colado com o painel aberto (o replaceState abaixo não dispara este evento)
+addEventListener('hashchange', () => location.reload())
+const gravarLink = () => history.replaceState(null, '', escreverLink(S, D) || location.pathname)
 
 /* ---------- Contas ---------- */
 // O que o mapa e o ranking contam agora: 12 meses (ou um período do dia), ou um ano.

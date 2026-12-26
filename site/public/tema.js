@@ -12,7 +12,7 @@
       t === 'claro' || t === 'escuro' ? t : m.matches ? 'claro' : 'escuro'
   }
   aplicar()
-  // Link com seleção (#t=r&b=Savassi): o CSS esconde os números prontos do início até o painel abrir.
-  if (location.hash.indexOf('=') > 0) document.documentElement.dataset.link = ''
+  // Link com seleção (#roubos&bairro=savassi): o CSS esconde os números prontos do início até o painel abrir.
+  if (/^#(furtos|roubos|homicidios)|=/.test(location.hash)) document.documentElement.dataset.link = ''
   m.addEventListener('change', aplicar)
 })()
