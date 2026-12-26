@@ -7,6 +7,7 @@ fetch('/dados/bh.json')
     window.DADOS = D
     return import('./painel.js')
   })
+  .then(() => delete document.documentElement.dataset.link)
   .catch(() => {
     document.body.insertAdjacentHTML(
       'afterbegin',

@@ -152,6 +152,17 @@ h3 {
   color: var(--texto-3);
   margin: 0 0 10px;
 }
+/* Só para leitor de tela e buscador: não ocupa espaço */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root[data-link] :is(.resumo, .ranking-tit, .ranking, .ficha, .secoes) {
+  visibility: hidden;
+}
 [hidden] {
   display: none !important;
 }
@@ -2622,5 +2633,93 @@ dialog.menu {
 @media (max-width: 359px) {
   .brand {
     font-size: 21px;
+  }
+}
+
+/* Páginas de bairro (/bairro/...) e a lista (/bairros) */
+.pag-bairro {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 48px 0 40px;
+}
+.pag-bairro h1 {
+  font-size: clamp(42px, 6vw, 76px);
+  line-height: 1;
+}
+.pag-bairro h2 {
+  font-size: 34px;
+}
+.pag-bairro .lead {
+  margin: 14px 0 36px;
+  font-size: 18px;
+  color: var(--texto-2);
+}
+.pag-bairro .fichas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.pag-bairro .ficha {
+  padding: 28px 26px;
+  gap: 24px;
+}
+.pag-bairro .so-uma {
+  margin-top: 20px;
+}
+.pag-bairro .outros {
+  margin-top: 56px;
+}
+.pag-bairro .outros ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pag-bairro .outros a,
+.botao {
+  display: inline-block;
+  padding: 9px 16px;
+  border-radius: 28px;
+  background: var(--superficie-2);
+  color: var(--texto);
+  font-size: 15px;
+  text-decoration: none;
+}
+.pag-bairro .outros a:hover {
+  background: var(--botao-hover);
+}
+.botao {
+  padding: 14px 22px;
+  background: var(--forte);
+  color: var(--contra);
+  font-size: 17px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.botao:hover {
+  background: var(--forte-hover);
+}
+@media (max-width: 760px) {
+  .pag-bairro {
+    padding-top: 28px;
+  }
+  .pag-bairro .fichas {
+    grid-template-columns: 1fr;
+  }
+  .topo-bairro {
+    flex-wrap: nowrap;
+  }
+  .topo-bairro .brand {
+    font-size: 21px;
+    white-space: nowrap;
+  }
+  .topo-bairro .marca {
+    width: 28px;
+  }
+  .topo-bairro .botao {
+    padding: 11px 15px;
+    font-size: 15px;
   }
 }

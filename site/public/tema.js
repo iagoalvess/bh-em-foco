@@ -12,5 +12,7 @@
       t === 'claro' || t === 'escuro' ? t : m.matches ? 'claro' : 'escuro'
   }
   aplicar()
+  // Link com seleção (#t=r&b=Savassi): o CSS esconde os números prontos do início até o painel abrir.
+  if (location.hash.indexOf('=') > 0) document.documentElement.dataset.link = ''
   m.addEventListener('change', aplicar)
 })()

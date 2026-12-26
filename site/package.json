@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node pronto.mjs && node bairros.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },
