@@ -6,8 +6,6 @@ import { faixa, sinal } from './src/lib/estatistica.ts'
 
 const SITE = 'https://seguranca.lab31.com.br'
 const MINIMO = 20
-/** Falta o autor aprovar o modelo: até lá, só o mapa do site é gravado. */
-const COM_BAIRROS = !!process.env.COM_BAIRROS
 
 const fmt = (x) => Math.round(x).toLocaleString('pt-BR')
 const vezes = (x) => x.toFixed(1).replace('.', ',')
@@ -209,7 +207,6 @@ function gerar() {
     )
   const molde = readFileSync(dist('bairro.html'), 'utf8')
   rmSync(dist('bairro.html'))
-  if (!COM_BAIRROS) return mapa(['/'])
 
   const D = JSON.parse(readFileSync(dist('dados/bh.json'), 'utf8'))
   const todos = comPagina(D)

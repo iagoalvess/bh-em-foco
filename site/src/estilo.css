@@ -1443,7 +1443,9 @@ dialog.menu::backdrop {
   gap: 6px;
   margin-top: 24px;
 }
-.menu-links button {
+.menu-links :is(button, a) {
+  color: var(--texto);
+  text-decoration: none;
   min-height: 0;
   padding: 2px 8px;
   background: none;
@@ -1452,7 +1454,7 @@ dialog.menu::backdrop {
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
-.menu-links button:hover {
+.menu-links :is(button, a):hover {
   background: none;
   color: light-dark(#555, #bbb);
 }
